@@ -11,6 +11,9 @@
 using namespace std;
 
 
+class FabriqueBestioles;
+
+
 class Milieu : public UImg
 {
 
@@ -21,7 +24,9 @@ private :
    std::vector<Bestiole>   listeBestioles;
 
    int   mortsAge;
-   int   mortsCollision;    
+   int   mortsCollision;
+
+   const FabriqueBestioles * fabrique;   // non possedee ; nullptr = naissances avec Bestiole()    
 
 public :
    Milieu( int _width, int _height );
@@ -30,13 +35,14 @@ public :
    int getWidth( void ) const { return width; };
    int getHeight( void ) const { return height; };
 
+   void setFabrique( const FabriqueBestioles * f ) { fabrique = f; }
+
+   std::vector<Bestiole> & getBestioles( void ) { return listeBestioles; };   // <-- À AJOUTER
+
    int getMortsAge( void ) const { return mortsAge; }
    int getMortsCollision( void ) const { return mortsCollision; }
 
    void step( void );
-
-   // Population du milieu (utilisée par Bestiole::action pour la perception)
-   std::vector<Bestiole> & getBestioles( void ) { return listeBestioles; }
 
    void addMember( const Bestiole & b ) { listeBestioles.push_back(b); listeBestioles.back().initCoords(width, height); }
    int nbVoisins( const Bestiole & b );
