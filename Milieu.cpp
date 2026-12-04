@@ -71,15 +71,16 @@ void Milieu::step(void)
    for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
       if (it->estMorte())
-         continue; // ya murió en este paso (colisión)
+         continue; 
 
       it->vieillir();
       if (it->getAge() >= it->getAgeLimite())
       {
          it->mourir();
-         ++mortsAge; // se sabe la causa
+         ++mortsAge; // mort de vieillesse
       }
       
+      //clonage aléatoire (check si ajouté à la liste des bestioles)
       if (!it->estMorte() && Aleatoire::evenement(0.0003))
       {
          clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
@@ -133,14 +134,36 @@ bool Milieu::tuerBestiole(int id)
     return false;
 }
 
+// bool Milieu::clonerBestiole(int id)
+// {
+//     for (Bestiole &b : listeBestioles)
+//     {
+//         if (b.getId() == id && !b.estMorte())
+//         {
+//             Bestiole enfant = b.clone();
+
+//             listeBestioles.push_back(std::move(enfant));
+
+//             return true;
+//         }
+//     }
+//     return false;
+// }
+
 bool Milieu::clonerBestiole(int id)
 {
-    for (Bestiole &b : listeBestioles)
+    for (size_t i = 0; i < listeBestioles.size(); ++i)
     {
-        if (b.getId() == id && !b.estMorte())
+        if (listeBestioles[i].getId() == id &&
+            !listeBestioles[i].estMorte())
         {
-            Bestiole enfant = b.clone();
+            Bestiole enfant = listeBestioles[i].clone();
 
+            // Donner une nouvelle position au clone
+            enfant.initCoords(width, height);
+            //affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
+            cout << "Original ID : " << listeBestioles[i].getId() << endl;
+            cout << "Clone ID : " << enfant.getId() << endl;
             listeBestioles.push_back(std::move(enfant));
 
             return true;

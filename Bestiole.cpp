@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <utility>
 #include <algorithm>
+#include <string>
 
 namespace
 {
@@ -39,7 +40,6 @@ Bestiole::Bestiole()
     equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
     equiperCamouflage(Aleatoire::reel(0.1, 0.9));
 }
-
 
 
 Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
@@ -351,5 +351,9 @@ void Bestiole::draw(UImg &support) const
 
     if (possede(TypeEquipement::CARAPACE))
         support.draw_circle(xt, yt, static_cast<int>(rayon / 4.), noir);
+    // Affichage de l'identifiant
+    support.draw_text(cx + 10, cy + 10,
+                    std::to_string(id).c_str(),
+                    noir, 0, 1, 13);
 
 }

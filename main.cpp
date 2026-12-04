@@ -1,6 +1,5 @@
 #include "Aquarium.h"
 #include "Milieu.h"
-#include "Bestiole.h"
 #include "FabriqueBestioles.h"          
 
 #include <iostream>
