@@ -1,11 +1,6 @@
 #include "FabriqueBestioles.h"
- 
+#include "FabriqueComportements.h"
 #include "Aleatoire.h"
-#include "Gregaire.h"
-#include "Peureuse.h"
-#include "Kamikaze.h"
-#include "Prevoyante.h"
-#include "PersoMultiples.h"
  
  
 const double   FabriqueBestioles::PROBA_EQUIPEMENT = 0.5;
@@ -42,14 +37,9 @@ Bestiole FabriqueBestioles::creerBestiole( void ) const
       b.equiperCamouflage( Aleatoire::reel( 0.1, 0.9 ) );
  
    // 4. Comportement tiré à l'étape 1
-   switch ( type ) {
-      case TypeComportement::GREGAIRE   : b.setComportement( std::unique_ptr<Comportement>( new Gregaire() ) );       break;
-      case TypeComportement::PEUREUSE   : b.setComportement( std::unique_ptr<Comportement>( new Peureuse() ) );       break;
-      case TypeComportement::KAMIKAZE   : b.setComportement( std::unique_ptr<Comportement>( new Kamikaze() ) );       break;
-      case TypeComportement::PREVOYANTE : b.setComportement( std::unique_ptr<Comportement>( new Prevoyante() ) );     break;
-      case TypeComportement::MULTIPLE   : b.setComportement( std::unique_ptr<Comportement>( new PersoMultiples() ) ); break;
-   }
- 
+   // 4. Attribution du comportement
+   b.setComportement(FabriqueComportements::creer(type));
+   
    return b;
  
 }

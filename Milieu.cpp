@@ -1,6 +1,9 @@
 #include "Milieu.h"
 #include "Aleatoire.h"
 #include "FabriqueBestioles.h"
+#include "FabriqueComportements.h"
+#include <utility>
+#include <memory>
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
@@ -68,15 +71,16 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
    for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
       if (it->estMorte())
-         continue; // ya murió en este paso (colisión)
+         continue; 
 
       it->vieillir();
       if (it->getAge() >= it->getAgeLimite())
       {
          it->mourir();
-         ++mortsAge; // se sabe la causa
+         ++mortsAge; // mort de vieillesse
       }
       
+      //clonage aléatoire (check si ajouté à la liste des bestioles)
       if (!it->estMorte() && Aleatoire::evenement(0.0003))
       {
          clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
@@ -118,4 +122,79 @@ int Milieu::nbVoisins(const Bestiole &b)
          ++nb;
 
    return nb;
+}
+
+
+bool Milieu::tuerBestiole(int id)
+{
+    for (Bestiole &b : listeBestioles)
+    {
+        if (b.getId() == id)
+        {
+            b.mourir();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// bool Milieu::clonerBestiole(int id)
+// {
+//     for (Bestiole &b : listeBestioles)
+//     {
+//         if (b.getId() == id && !b.estMorte())
+//         {
+//             Bestiole enfant = b.clone();
+
+//             listeBestioles.push_back(std::move(enfant));
+
+//             return true;
+//         }
+//     }
+//     return false;
+// }
+
+bool Milieu::clonerBestiole(int id)
+{
+    for (size_t i = 0; i < listeBestioles.size(); ++i)
+    {
+        if (listeBestioles[i].getId() == id &&
+            !listeBestioles[i].estMorte())
+        {
+            Bestiole enfant = listeBestioles[i].clone();
+
+            // Donner une nouvelle position au clone
+            enfant.initCoords(width, height);
+            //affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
+            cout << "Original ID : " << listeBestioles[i].getId() << endl;
+            cout << "Clone ID : " << enfant.getId() << endl;
+            listeBestioles.push_back(std::move(enfant));
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Milieu::changerPersonnalite(int id, TypeComportement type)
+{
+    for (Bestiole &b : listeBestioles)
+    {
+        if (b.getId() == id && !b.estMorte())
+        {
+            std::unique_ptr<Comportement> nouveau =
+                FabriqueComportements::creer(type);
+
+            if (!nouveau)
+                return false;
+
+            b.setComportement(std::move(nouveau));
+
+            return true;
+        }
+    }
+
+    return false;
 }
