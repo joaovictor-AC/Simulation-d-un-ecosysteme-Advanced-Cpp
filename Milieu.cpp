@@ -100,9 +100,9 @@ void Milieu::step(void)
       listeBestioles.push_back(std::move(c));
 
       
-   if (Aleatoire::evenement(0.02))// Juste pour tester
+   if (fabrique && Aleatoire::evenement(0.02))
    {
-      addMember(fabrique ? fabrique->creerBestiole() : Bestiole());   // meme distribution que la population initiale
+      addMember(fabrique->creerBestiole());
       listeBestioles.back().draw(*this);
    }
 }
@@ -149,6 +149,17 @@ bool Milieu::tuerBestiole(int id)
 //     }
 //     return false;
 // }
+bool Milieu::naissance()
+{
+    if (!fabrique)
+        return false;
+
+    addMember(fabrique->creerBestiole());
+    listeBestioles.back().draw(*this);
+
+    return true;
+}
+
 
 bool Milieu::clonerBestiole(int id)
 {

@@ -29,7 +29,6 @@ Aquarium::~Aquarium( void )
    cout << "dest Aquarium" << endl;
 
 }
-
 void Aquarium::run(void)
 {
     cout << "running Aquarium" << endl;
@@ -44,6 +43,13 @@ void Aquarium::run(void)
             {
                 close();
             }
+            // Naissance : aucun ID à demander
+            else if (touche == 'n' || touche == 'N')
+            {
+                if (flotte->naissance())
+                    cout << "Nouvelle bestiole nee !" << endl;
+            }
+            // Actions nécessitant un ID
             else if (touche == 'm' || touche == 'M' ||
                      touche == 'c' || touche == 'C' ||
                      touche == 'p' || touche == 'P')
@@ -69,7 +75,6 @@ void Aquarium::run(void)
                         else
                             cout << "Bestiole introuvable." << endl;
                     }
-
                     else if (touche == 'c' || touche == 'C')
                     {
                         if (flotte->clonerBestiole(id))
@@ -77,7 +82,6 @@ void Aquarium::run(void)
                         else
                             cout << "Bestiole introuvable ou deja morte." << endl;
                     }
-
                     else if (touche == 'p' || touche == 'P')
                     {
                         int choix;
@@ -105,26 +109,11 @@ void Aquarium::run(void)
 
                             switch (choix)
                             {
-                                case 1:
-                                    type = TypeComportement::GREGAIRE;
-                                    break;
-
-                                case 2:
-                                    type = TypeComportement::PEUREUSE;
-                                    break;
-
-                                case 3:
-                                    type = TypeComportement::KAMIKAZE;
-                                    break;
-
-                                case 4:
-                                    type = TypeComportement::PREVOYANTE;
-                                    break;
-
-                                case 5:
-                                    type = TypeComportement::MULTIPLE;
-                                    break;
-
+                                case 1: type = TypeComportement::GREGAIRE; break;
+                                case 2: type = TypeComportement::PEUREUSE; break;
+                                case 3: type = TypeComportement::KAMIKAZE; break;
+                                case 4: type = TypeComportement::PREVOYANTE; break;
+                                case 5: type = TypeComportement::MULTIPLE; break;
                                 default:
                                     choixValide = false;
                                     cout << "Personnalite invalide." << endl;
@@ -145,7 +134,6 @@ void Aquarium::run(void)
 
         flotte->step();
         display(*flotte);
-
         wait(delay);
     }
 }
