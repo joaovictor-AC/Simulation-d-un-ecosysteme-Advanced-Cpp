@@ -8,24 +8,25 @@
 class PersoMultiples : public Comportement
 {
 private:
-   Comportement* courant;
+   Comportement *courant;
    int compteur;
    double vitesseNormale;
    bool init;
-   void changer(Bestiole& b);
+   void changer(Bestiole &b);
 
-public :
+public:
    PersoMultiples();
-   PersoMultiples(const PersoMultiples& autre);
+   PersoMultiples(const PersoMultiples &autre);
    ~PersoMultiples() override;
-   PersoMultiples& operator=(const PersoMultiples&) = delete;
+   PersoMultiples &operator=(const PersoMultiples &) = delete;
 
-   void agir( Bestiole & b,
-              const std::vector<Bestiole*> & proches,
-              Bestiole * plusProche ) override;
+   void agir(Bestiole &b,
+             const std::vector<Bestiole *> &proches,
+             Bestiole *plusProche) override;
 
-   Comportement * clone() const override { return new PersoMultiples( *this ); }
-   Couleur getCouleur() const override { return Couleur{ 150, 0, 200 }; }
+   const char *getNom() const override { return "PersoMultiples"; }
+   Comportement *clone() const override { return new PersoMultiples(*this); }
+   Couleur getCouleur() const override { return Couleur{150, 0, 200}; }
 };
 
 #endif

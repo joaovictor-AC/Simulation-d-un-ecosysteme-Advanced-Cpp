@@ -32,6 +32,7 @@ clean:
 	rm -rf *.o main
 # Recompiler les utilisateurs des constantes quand Bestiole.h change.
 Aquarium.o Milieu.o Gregaire.o Kamikaze.o Peureuse.o Prevoyante.o PersoMultiples.o: Bestiole.h
+Aquarium.o Bestiole.o Milieu.o: Milieu.h
 
 # Les changements des options de compilation reconstruisent tous les objets.
 FabriqueBestioles.o Aquarium.o Bestiole.o Milieu.o Gregaire.o Kamikaze.o Peureuse.o Prevoyante.o PersoMultiples.o: Makefile

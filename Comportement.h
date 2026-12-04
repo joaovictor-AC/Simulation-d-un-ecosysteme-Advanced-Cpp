@@ -5,19 +5,21 @@
 #include <vector>
 #include "Couleur.h"
 
-class Bestiole;                      // déclaration anticipée
+class Bestiole; // déclaration anticipée
 
 class Comportement
 {
-public :
+public:
    virtual ~Comportement() {}
 
-   virtual void agir( Bestiole & b,
-                      const std::vector<Bestiole*> & proches,
-                      Bestiole * plusProche ) = 0;
+   virtual void agir(Bestiole &b,
+                     const std::vector<Bestiole *> &proches,
+                     Bestiole *plusProche) = 0;
 
-   virtual Comportement * clone() const = 0;
-   virtual Couleur getCouleur() const = 0;     // même type que dans les sous-classes
+   virtual const char *getNom() const = 0;
+
+   virtual Comportement *clone() const = 0;
+   virtual Couleur getCouleur() const = 0; // même type que dans les sous-classes
 };
 
 #endif

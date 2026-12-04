@@ -20,7 +20,7 @@ namespace
 
 int Bestiole::next = 0;
 
-const double Bestiole::MAX_VITESSE = 10.;   // utilisee par getVitesseMax()
+const double Bestiole::MAX_VITESSE = 10.; // utilisee par getVitesseMax()
 
 const int Bestiole::NB_MAX = 3;
 const int Bestiole::DUREE_FUITE = 20;
@@ -39,8 +39,6 @@ Bestiole::Bestiole()
     equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
     equiperCamouflage(Aleatoire::reel(0.1, 0.9));
 }
-
-
 
 Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
     : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
@@ -85,19 +83,20 @@ Bestiole Bestiole::clone() const
     return enfant;
 }
 
-void Bestiole::action( Milieu & monMilieu )
+void Bestiole::action(Milieu &monMilieu)
 {
-   if ( estMorte() ) return;
+    if (estMorte())
+        return;
 
-   // 1. perception : la bestiole filtre la population du milieu avec ses capteurs
-   Detection d = detecterProches( monMilieu.getBestioles() );
+    // 1. perception : la bestiole filtre la population du milieu avec ses capteurs
+    Detection d = detecterProches(monMilieu.getBestioles());
 
-   // 2. décision : le comportement modifie orientation et/ou facteur de vitesse
-   if ( comportement )
-      comportement->agir( *this, d.proches, d.plusProche );
+    // 2. décision : le comportement modifie orientation et/ou facteur de vitesse
+    if (comportement)
+        comportement->agir(*this, d.proches, d.plusProche);
 
-   // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
-   bouge( monMilieu.getWidth(), monMilieu.getHeight() );
+    // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
+    bouge(monMilieu.getWidth(), monMilieu.getHeight());
 }
 
 void Bestiole::agir(const Detection &detection)
@@ -319,18 +318,24 @@ void Bestiole::draw(UImg &support) const
     const float opacite = static_cast<float>(1.0 - getCamouflage());
 
     // Representation approchee des portees ; jeTeVois conserve le calcul exact.
-    if (oreilles && oreilles->gamma > 0.) {
+    if (oreilles && oreilles->gamma > 0.)
+    {
         support.draw_circle(cx, cy, static_cast<int>(std::round(oreilles->distance)), bleu, 0.12f);
     }
-    if (yeux && yeux->gamma > 0.) {
-        if (yeux->angle >= 2. * PI - 1e-9) {
+    if (yeux && yeux->gamma > 0.)
+    {
+        if (yeux->angle >= 2. * PI - 1e-9)
+        {
             support.draw_circle(cx, cy, static_cast<int>(std::round(yeux->distance)), jaune, 0.18f);
-        } else {
+        }
+        else
+        {
             const int segments = 32;
             cimg_library::CImg<int> points(segments + 2, 2, 1, 1, 0);
             points(0, 0) = cx;
             points(0, 1) = cy;
-            for (int i = 0; i <= segments; ++i) {
+            for (int i = 0; i <= segments; ++i)
+            {
                 const double angle = orientation - yeux->angle / 2. + yeux->angle * i / segments;
                 points(i + 1, 0) = static_cast<int>(std::round(x + std::cos(angle) * yeux->distance));
                 points(i + 1, 1) = static_cast<int>(std::round(y - std::sin(angle) * yeux->distance));
@@ -351,5 +356,4 @@ void Bestiole::draw(UImg &support) const
 
     if (possede(TypeEquipement::CARAPACE))
         support.draw_circle(xt, yt, static_cast<int>(rayon / 4.), noir);
-
 }

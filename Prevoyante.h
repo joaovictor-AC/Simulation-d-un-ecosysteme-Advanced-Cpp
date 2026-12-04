@@ -7,13 +7,14 @@
 
 class Prevoyante : public Comportement
 {
-public :
-   void agir( Bestiole & b,
-              const std::vector<Bestiole*> & proches,
-              Bestiole * plusProche ) override;
+public:
+   void agir(Bestiole &b,
+             const std::vector<Bestiole *> &proches,
+             Bestiole *plusProche) override;
 
-   Comportement * clone() const override { return new Prevoyante( *this ); }
-   Couleur getCouleur() const override { return Couleur{ 255, 140, 0 }; }
+   const char *getNom() const override { return "Prevoyante"; }
+   Comportement *clone() const override { return new Prevoyante(*this); }
+   Couleur getCouleur() const override { return Couleur{255, 140, 0}; }
 };
 
 #endif

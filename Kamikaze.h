@@ -12,6 +12,7 @@ public :
               const std::vector<Bestiole*> & proches,
               Bestiole * plusProche ) override;
 
+   const char* getNom() const override {return "Kamikaze";}
    Comportement * clone() const override { return new Kamikaze( *this ); }
    Couleur getCouleur() const override { return Couleur{255, 0, 0 }; }
 };

@@ -23,7 +23,7 @@ Milieu::~Milieu(void)
    cout << "dest Milieu" << endl;
 }
 
-void Milieu::step(void)
+void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
 {
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
@@ -84,6 +84,11 @@ void Milieu::step(void)
 
 
    }
+
+   if (onMort)
+      for (const Bestiole &b : listeBestioles)
+         if (b.estMorte())
+            onMort(b);
 
    // Les parcours sont termines : les effacements ne peuvent plus invalider leurs iterateurs.
    listeBestioles.erase(
