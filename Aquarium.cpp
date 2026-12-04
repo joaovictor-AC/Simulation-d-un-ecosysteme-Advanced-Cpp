@@ -1,41 +1,8 @@
 #include "Aquarium.h"
 #include "Milieu.h"
-#include <fstream>
-#include <iomanip>
+#include "Statistiques.h"
+#include <exception>
 #include <limits>
-#include <locale>
-#include <map>
-#include <sstream>
-#include <stdexcept>
-#include <string>
-
-namespace
-{
-   void copierFichier(const std::string &source, const std::string &destination)
-   {
-      std::ifstream entree(source, std::ios::binary);
-      if (!entree)
-         throw std::runtime_error("Impossible de lire " + source);
-
-      std::ofstream sortie(destination, std::ios::binary | std::ios::trunc);
-      if (!sortie)
-         throw std::runtime_error("Impossible de creer " + destination);
-
-      char buffer[8192];
-      while (entree.read(buffer, sizeof buffer) || entree.gcount() > 0)
-      {
-         sortie.write(buffer, entree.gcount());
-         if (!sortie)
-            throw std::runtime_error("Impossible d'ecrire " + destination);
-      }
-      if (entree.bad() || !entree.eof())
-         throw std::runtime_error("Erreur de lecture de " + source);
-
-      sortie.close();
-      if (!sortie)
-         throw std::runtime_error("Impossible de finaliser " + destination);
-   }
-}
 
 Aquarium::Aquarium(int width, int height, int _delay) : CImgDisplay(), delay(_delay)
 {
@@ -64,54 +31,18 @@ void Aquarium::run(void)
 
    cout << "running Aquarium" << endl;
 
-   std::ofstream file_simulation("simulation_statistiques.csv");
-
-   if (!file_simulation)
-   {
-      throw std::runtime_error("Impossible d'ouvrir le fichier « simulation_statistiques.csv »");
-   }
-
-   file_simulation << "pas,population,mort_age,mort_collision\n";
+   Statistiques statistiques;
    unsigned long long pas = 0;
-   std::map<int, std::string> lignesBestioles;
 
    const auto enregistrerBestiole = [&](const Bestiole &b)
    {
-      std::ostringstream ligne;
-      ligne.imbue(std::locale::classic());
-      ligne << std::setprecision(std::numeric_limits<double>::max_digits10)
-            << b.getId() << ','
-            << b.getAge() << ',' << b.getAgeLimite() << ','
-            << b.getX() << ',' << b.getY() << ','
-            << b.getVitesseEffective() << ','
-            << b.getOrientation() << ','
-            << b.getProbaMortCollision() << ','
-            << b.getComportement().getNom() << ','
-            << b.getCamouflage() << ','
-            << (b.estMorte() ? "morte" : "vivante") << '\n';
-      lignesBestioles[b.getId()] = ligne.str();
-   };
-
-   const auto sauvegarderBestioles = [&]()
-   {
-      // Les lignes CSV ont une longueur variable : reecrire le tableau actualise.
-      std::ofstream file_bestiole("bestiole_statistiques.csv", std::ios::trunc);
-      if (!file_bestiole)
-         throw std::runtime_error("Impossible d'ouvrir le fichier « bestiole_statistiques.csv »");
-
-      file_bestiole << "id,age,age_limite,x,y,vitesse_effective,orientation,proba_mort_collision,comportement,camouflage,etat\n";
-      for (const auto &entree : lignesBestioles)
-         file_bestiole << entree.second;
-
-      file_bestiole.close();
-      if (!file_bestiole)
-         throw std::runtime_error("Impossible d'ecrire le fichier « bestiole_statistiques.csv »");
+      statistiques.enregistrerBestiole(b);
    };
 
    // Le pas zero inclut aussi les individus qui mourront au premier pas.
    for (const Bestiole &b : flotte->getBestioles())
       enregistrerBestiole(b);
-   sauvegarderBestioles();
+   statistiques.sauvegarderBestioles();
 
    while (!is_closed())
    {
@@ -127,19 +58,10 @@ void Aquarium::run(void)
          }
          else if (touche == cimg::keyS)
          {
-            file_simulation.flush();
-            if (!file_simulation)
-               throw std::runtime_error("Impossible de finaliser les statistiques avant la copie");
-
-            const std::string suffixe = "_pas_" + std::to_string(pas) + ".csv";
-            const std::string simulation = "simulation_statistiques" + suffixe;
-            const std::string bestioles = "bestiole_statistiques" + suffixe;
             try
             {
-               copierFichier("simulation_statistiques.csv", simulation);
-               copierFichier("bestiole_statistiques.csv", bestioles);
-               cout << "Copies du pas " << pas << " : " << simulation
-                    << " et " << bestioles << endl;
+               statistiques.copierAuPas(pas);
+               cout << "Copies des CSV sauvegardees au pas " << pas << endl;
             }
             catch (const std::exception &erreur)
             {
@@ -248,21 +170,15 @@ void Aquarium::run(void)
 
       ++pas;
       flotte->step(enregistrerBestiole);
-      // Apres step(), la population inclut les nouveaux individus et les clones.
       for (const Bestiole &b : flotte->getBestioles())
          enregistrerBestiole(b);
-      sauvegarderBestioles();
+      statistiques.sauvegarderBestioles();
 
-      file_simulation << pas << ',' << flotte->getBestioles().size() << ',' << flotte->getMortsAge() << ',' << flotte->getMortsCollision() << '\n';
-
-      if (!file_simulation)
-         throw std::runtime_error("Impossible d'ecrire les statistiques de simulation");
+      statistiques.enregistrerSimulation(pas, *flotte);
 
       display(*flotte);
       wait(delay);
    }
 
-   file_simulation.close();
-   if (!file_simulation)
-      throw std::runtime_error("Impossible de finaliser les fichiers de statistiques");
+   statistiques.terminer();
 }

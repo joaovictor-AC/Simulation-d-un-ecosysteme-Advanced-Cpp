@@ -243,6 +243,15 @@ double Bestiole::getProbaMortCollision() const
     return probaMortCollision / (carapace ? carapace->omega : 1.);
 }
 double Bestiole::getCamouflage() const { return camouflage ? camouflage->psi : 0.; }
+
+double Bestiole::getYeux() const { return yeux ? yeux->gamma : 0.; }
+
+double Bestiole::getOreilles() const { return oreilles ? oreilles->gamma : 0.; }
+
+double Bestiole::getCarapace() const { return carapace ? carapace->omega : 0.; }
+
+double Bestiole::getNageoires() const { return nageoires ? nageoires->nu : 0.;}
+
 const Comportement &Bestiole::getComportement() const { return *comportement; }
 bool Bestiole::possede(TypeEquipement type) const
 {
@@ -359,7 +368,6 @@ void Bestiole::draw(UImg &support) const
         support.draw_circle(xt, yt, static_cast<int>(rayon / 4.), noir);
     // Affichage de l'identifiant
     support.draw_text(cx + 10, cy + 10,
-                    std::to_string(id).c_str(),
-                    noir, 0, 1, 13);
-
+                      std::to_string(id).c_str(),
+                      noir, 0, 1, 13);
 }

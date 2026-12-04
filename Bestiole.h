@@ -100,6 +100,10 @@ public:
     double getVitesseEffective() const;
     double getProbaMortCollision() const;
     double getCamouflage() const;
+    double getYeux() const;
+    double getOreilles() const;
+    double getCarapace() const;
+    double getNageoires() const;
     const Comportement &getComportement() const;
 
     bool possede(TypeEquipement type) const;
@@ -110,7 +114,7 @@ public:
     void equiperCarapace(double omega = 2., double eta = 1.5);
     void equiperNageoires(double nu = 1.5);
     void equiperCamouflage(double valeur = 0.5);
-
+    
     void initCoords(int xLim, int yLim);
     void draw(UImg &) const;
     friend bool operator==(const Bestiole &a, const Bestiole &b) { return a.id == b.id; }

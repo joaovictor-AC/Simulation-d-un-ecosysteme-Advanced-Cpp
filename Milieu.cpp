@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
+#include <map>
 
 const T Milieu::white[] = {(T)255, (T)255, (T)255};
 
@@ -26,7 +27,7 @@ Milieu::~Milieu(void)
    cout << "dest Milieu" << endl;
 }
 
-void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
+void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
 {
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
@@ -37,7 +38,8 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
    {
       for (size_t j = i + 1; j < listeBestioles.size(); j++) // chaque paire une seule fois
       {
-         if (i != j) {
+         if (i != j)
+         {
             Bestiole &a = listeBestioles[i]; // Bestiole 1
             Bestiole &b = listeBestioles[j]; // Bestiole 2
 
@@ -52,7 +54,6 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
             if (b.estMorte())
                ++mortsCollision;
          }
-        
       }
    }
 
@@ -71,7 +72,7 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
    for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
       if (it->estMorte())
-         continue; 
+         continue;
 
       it->vieillir();
       if (it->getAge() >= it->getAgeLimite())
@@ -79,14 +80,12 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
          it->mourir();
          ++mortsAge; // mort de vieillesse
       }
-      
-      //clonage aléatoire (check si ajouté à la liste des bestioles)
+
+      // clonage aléatoire (check si ajouté à la liste des bestioles)
       if (!it->estMorte() && Aleatoire::evenement(0.0003))
       {
-         clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
+         clones.push_back(it->clone()); // ajoute apres la boucle : push_back invaliderait « it »
       }
-
-
    }
 
    if (onMort)
@@ -96,18 +95,18 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
 
    // Les parcours sont termines : les effacements ne peuvent plus invalider leurs iterateurs.
    listeBestioles.erase(
-      std::remove_if(listeBestioles.begin(), listeBestioles.end(),
-                     [](const Bestiole& b) { return b.estMorte(); }),
-      listeBestioles.end());
+       std::remove_if(listeBestioles.begin(), listeBestioles.end(),
+                      [](const Bestiole &b)
+                      { return b.estMorte(); }),
+       listeBestioles.end());
 
    // Les clones gardent la position de leur parent (pas d'initCoords)
    for (Bestiole &c : clones)
       listeBestioles.push_back(std::move(c));
 
-      
-   if (Aleatoire::evenement(0.02))// Juste pour tester
+   if (Aleatoire::evenement(0.02)) // Juste pour tester
    {
-      addMember(fabrique ? fabrique->creerBestiole() : Bestiole());   // meme distribution que la population initiale
+      addMember(fabrique ? fabrique->creerBestiole() : Bestiole()); // meme distribution que la population initiale
       listeBestioles.back().draw(*this);
    }
 }
@@ -124,19 +123,18 @@ int Milieu::nbVoisins(const Bestiole &b)
    return nb;
 }
 
-
 bool Milieu::tuerBestiole(int id)
 {
-    for (Bestiole &b : listeBestioles)
-    {
-        if (b.getId() == id)
-        {
-            b.mourir();
-            return true;
-        }
-    }
+   for (Bestiole &b : listeBestioles)
+   {
+      if (b.getId() == id)
+      {
+         b.mourir();
+         return true;
+      }
+   }
 
-    return false;
+   return false;
 }
 
 // bool Milieu::clonerBestiole(int id)
@@ -157,44 +155,72 @@ bool Milieu::tuerBestiole(int id)
 
 bool Milieu::clonerBestiole(int id)
 {
-    for (size_t i = 0; i < listeBestioles.size(); ++i)
-    {
-        if (listeBestioles[i].getId() == id &&
-            !listeBestioles[i].estMorte())
-        {
-            Bestiole enfant = listeBestioles[i].clone();
+   for (size_t i = 0; i < listeBestioles.size(); ++i)
+   {
+      if (listeBestioles[i].getId() == id &&
+          !listeBestioles[i].estMorte())
+      {
+         Bestiole enfant = listeBestioles[i].clone();
 
-            // Donner une nouvelle position au clone
-            enfant.initCoords(width, height);
-            //affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
-            cout << "Original ID : " << listeBestioles[i].getId() << endl;
-            cout << "Clone ID : " << enfant.getId() << endl;
-            listeBestioles.push_back(std::move(enfant));
+         // Donner une nouvelle position au clone
+         enfant.initCoords(width, height);
+         // affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
+         cout << "Original ID : " << listeBestioles[i].getId() << endl;
+         cout << "Clone ID : " << enfant.getId() << endl;
+         listeBestioles.push_back(std::move(enfant));
 
-            return true;
-        }
-    }
+         return true;
+      }
+   }
 
-    return false;
+   return false;
 }
 
 bool Milieu::changerPersonnalite(int id, TypeComportement type)
 {
-    for (Bestiole &b : listeBestioles)
-    {
-        if (b.getId() == id && !b.estMorte())
-        {
-            std::unique_ptr<Comportement> nouveau =
-                FabriqueComportements::creer(type);
+   for (Bestiole &b : listeBestioles)
+   {
+      if (b.getId() == id && !b.estMorte())
+      {
+         std::unique_ptr<Comportement> nouveau =
+             FabriqueComportements::creer(type);
 
-            if (!nouveau)
-                return false;
+         if (!nouveau)
+            return false;
 
-            b.setComportement(std::move(nouveau));
+         b.setComportement(std::move(nouveau));
 
-            return true;
-        }
-    }
+         return true;
+      }
+   }
 
-    return false;
+   return false;
+}
+
+std::map<TypeComportement, double> Milieu::getPourcentagesComportements() const
+{
+   std::map<TypeComportement, double> pourcentages = {
+       {TypeComportement::GREGAIRE, 0.},
+       {TypeComportement::PEUREUSE, 0.},
+       {TypeComportement::KAMIKAZE, 0.},
+       {TypeComportement::PREVOYANTE, 0.},
+       {TypeComportement::MULTIPLE, 0.}};
+
+   std::size_t total = 0;
+
+   for (const Bestiole &b : listeBestioles)
+   {
+      if (b.estMorte())
+         continue;
+
+      ++pourcentages[b.getComportement().getType()];
+      ++total;
+   }
+
+   if (total > 0)
+   {
+      for (auto &entree : pourcentages)
+         entree.second = 100.0 * entree.second / total;
+   }
+   return pourcentages;
 }

@@ -3,17 +3,18 @@
 
 #include "UImg.h"
 #include "Bestiole.h"
+#include "Comportement.h"
 #include "distributionComportement.h"
 
 #include <iostream>
 #include <functional>
+#include <map>
 #include <vector>
 #include <utility>
 
 using namespace std;
 
 class FabriqueBestioles;
-
 class Milieu : public UImg
 {
 
@@ -37,10 +38,12 @@ public:
 
    void setFabrique(const FabriqueBestioles *f) { fabrique = f; }
 
-   std::vector<Bestiole> &getBestioles(void) { return listeBestioles; }; // <-- À AJOUTER
+   std::vector<Bestiole> &getBestioles(void) { return listeBestioles; };
+   const std::vector<Bestiole> &getBestioles(void) const { return listeBestioles; }
 
    int getMortsAge(void) const { return mortsAge; }
    int getMortsCollision(void) const { return mortsCollision; }
+   std::map<TypeComportement, double> getPourcentagesComportements() const;
 
    // Signale les morts avant leur suppression, sans copier ni changer leur identite.
    void step(const std::function<void(const Bestiole &)> &onMort = {});
