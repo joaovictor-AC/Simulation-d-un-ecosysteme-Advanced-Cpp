@@ -27,6 +27,8 @@ public:
    const char *getNom() const override { return "PersoMultiples"; }
    Comportement *clone() const override { return new PersoMultiples(*this); }
    Couleur getCouleur() const override { return Couleur{150, 0, 200}; }
+   TypeComportement getType() const override { return TypeComportement::MULTIPLE; }
+
 };
 
 #endif

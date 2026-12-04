@@ -15,6 +15,7 @@ public:
    const char *getNom() const override { return "Gregaire"; }
    Comportement *clone() const override { return new Gregaire(*this); }
    Couleur getCouleur() const override { return Couleur{0, 160, 0}; }
+   TypeComportement getType() const override { return TypeComportement::GREGAIRE; }
 };
 
 #endif

@@ -1,8 +1,6 @@
 #ifndef DISTRIBUTION_COMPORTEMENT_H
 #define DISTRIBUTION_COMPORTEMENT_H
 
-#include "Comportement.h"
-
 #include <vector>
 
 enum class TypeComportement {
