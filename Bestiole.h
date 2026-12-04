@@ -58,8 +58,8 @@ public:
     static const int DUREE_PERSONNALITE_MIN, DUREE_PERSONNALITE_MAX;
 
     Bestiole(); // Attributs et caracteristiques des cinq equipements tires au hasard.
-    explicit Bestiole(int ageLimite, double vitesseCroisiere = 2.,
-                      double taille = 16., double probaMortCollision = 0.1);
+    explicit Bestiole(int ageLimite, double vitesseCroisiere,
+                      double taille, double probaMortCollision, std::unique_ptr<Comportement> comportement);
     Bestiole(const Bestiole &);            // Nouvelle identite, copie profonde de l'etat.
     Bestiole &operator=(const Bestiole &); // Conserve l'identite du destinataire.
     Bestiole(Bestiole &&) noexcept;

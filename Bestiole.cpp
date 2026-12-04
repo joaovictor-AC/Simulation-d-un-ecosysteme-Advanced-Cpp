@@ -2,11 +2,6 @@
 #include "Milieu.h"
 #include "Comportement.h"
 #include "Aleatoire.h"
-#include "Gregaire.h"
-#include "Kamikaze.h"
-#include "Peureuse.h"
-#include "PersoMultiples.h"
-#include "Prevoyante.h"
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -30,22 +25,45 @@ const int Bestiole::HORIZON = 10;
 const int Bestiole::DUREE_PERSONNALITE_MIN = 50;
 const int Bestiole::DUREE_PERSONNALITE_MAX = 149;
 
-Bestiole::Bestiole()
-    : Bestiole(Aleatoire::entier(1000, 2000), Aleatoire::reel(1., 4.), 30, Aleatoire::reel(0.05, 0.30))
-{
-    equiperYeux(Aleatoire::reel(0, 30.), Aleatoire::reel(PI / 6., 2. * PI / 3.),
-                Aleatoire::reel(0.5, 1.));
-    equiperOreilles(Aleatoire::reel(0., 50.), Aleatoire::reel(0.5, 1.));
-    equiperNageoires(Aleatoire::reel(1., 2.));
-    equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
-    equiperCamouflage(Aleatoire::reel(0.1, 0.9));
-}
+// Bestiole::Bestiole()
+//     : Bestiole(Aleatoire::entier(1000, 2000), Aleatoire::reel(1., 4.), 30, Aleatoire::reel(0.05, 0.30))
+// {
+//     equiperYeux(Aleatoire::reel(0, 30.), Aleatoire::reel(PI / 6., 2. * PI / 3.),
+//                 Aleatoire::reel(0.5, 1.));
+//     equiperOreilles(Aleatoire::reel(0., 50.), Aleatoire::reel(0.5, 1.));
+//     equiperNageoires(Aleatoire::reel(1., 2.));
+//     equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
+//     equiperCamouflage(Aleatoire::reel(0.1, 0.9));
+// }
 
-Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
-    : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
-      vitesse(vitesseCroisiere), vitesseCroisiere(vitesseCroisiere),
-      taille(taille), probaMortCollision(probaMortCollision), comportement(new Gregaire)
+
+// Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
+//     : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
+//       vitesse(vitesseCroisiere), vitesseCroisiere(vitesseCroisiere),
+//       taille(taille), probaMortCollision(probaMortCollision), comportement(new Gregaire)
+// {
+//     if (ageLimite <= 0 || !std::isfinite(vitesseCroisiere) || vitesseCroisiere < 0. ||
+//         !std::isfinite(taille) || taille <= 0. || !std::isfinite(probaMortCollision) ||
+//         probaMortCollision < 0. || probaMortCollision > 1.)
+//         throw std::invalid_argument("Parametres de Bestiole invalides");
+// }
+
+
+Bestiole::Bestiole(int ageLimite, double vitesseCroisiere,
+                   double taille, double probaMortCollision, 
+                    std::unique_ptr<Comportement> comportement)
+    : id(++next),
+      ageLimite(ageLimite),
+      orientation(Aleatoire::reel(0., 2. * PI)),
+      vitesse(vitesseCroisiere),
+      vitesseCroisiere(vitesseCroisiere),
+      taille(taille),
+      probaMortCollision(probaMortCollision),
+      comportement(std::move(comportement))
+
 {
+    if (!this->comportement)
+        throw std::invalid_argument("Comportement obligatoire");
     if (ageLimite <= 0 || !std::isfinite(vitesseCroisiere) || vitesseCroisiere < 0. ||
         !std::isfinite(taille) || taille <= 0. || !std::isfinite(probaMortCollision) ||
         probaMortCollision < 0. || probaMortCollision > 1.)

@@ -81,8 +81,10 @@ int main()
       { TypeComportement::PREVOYANTE, static_cast<double>( pPrevoyante ) },
       { TypeComportement::MULTIPLE,   static_cast<double>( pMultiple ) }
    };
-   FabriqueBestioles          fabrique( distribution );
-   
+ConfigurationAquarium config;
+config.distribution = distribution;
+
+FabriqueBestioles fabrique(config);   
    Aquarium       ecosysteme( 1280, 800, 30 );
    ecosysteme.getMilieu().setFabrique( &fabrique );   // naissances en cours de simulation
 

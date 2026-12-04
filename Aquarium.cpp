@@ -25,7 +25,6 @@ Aquarium::~Aquarium(void)
 
    cout << "dest Aquarium" << endl;
 }
-
 void Aquarium::run(void)
 {
 
@@ -68,9 +67,14 @@ void Aquarium::run(void)
                cerr << "Echec de la sauvegarde : " << erreur.what() << endl;
             }
          }
+         else if (touche == cimg::keyN)
+         {
+            if (flotte->naissance())
+               cout << "Nouvelle bestiole nee !" << endl;
+         }
          else if (touche == cimg::keyM ||
-                touche == cimg::keyC ||
-                touche == cimg::keyP)
+                  touche == cimg::keyC ||
+                  touche == cimg::keyP)
          {
             int id;
 
@@ -129,29 +133,29 @@ void Aquarium::run(void)
 
                      switch (choix)
                      {
-                        case 1:
-                           type = TypeComportement::GREGAIRE;
-                           break;
+                     case 1:
+                        type = TypeComportement::GREGAIRE;
+                        break;
 
-                        case 2:
-                           type = TypeComportement::PEUREUSE;
-                           break;
+                     case 2:
+                        type = TypeComportement::PEUREUSE;
+                        break;
 
-                        case 3:
-                           type = TypeComportement::KAMIKAZE;
-                           break;
+                     case 3:
+                        type = TypeComportement::KAMIKAZE;
+                        break;
 
-                        case 4:
-                           type = TypeComportement::PREVOYANTE;
-                           break;
+                     case 4:
+                        type = TypeComportement::PREVOYANTE;
+                        break;
 
-                        case 5:
-                           type = TypeComportement::MULTIPLE;
-                           break;
+                     case 5:
+                        type = TypeComportement::MULTIPLE;
+                        break;
 
-                        default:
-                           choixValide = false;
-                           cout << "Personnalite invalide." << endl;
+                     default:
+                        choixValide = false;
+                        cout << "Personnalite invalide." << endl;
                      }
 
                      if (choixValide)

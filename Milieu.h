@@ -56,8 +56,10 @@ public:
    int nbVoisins(const Bestiole &b);
    
    bool tuerBestiole(int id);
+   bool naissance();
    bool clonerBestiole(int id);
    bool changerPersonnalite(int id, TypeComportement type);
+   
 };
 
 #endif
