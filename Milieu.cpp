@@ -1,33 +1,29 @@
 #include "Milieu.h"
-#include <Aleatoire.h>
+#include "Aleatoire.h"
+#include "FabriqueBestioles.h"
 #include <cstdlib>
 #include <ctime>
+#include <algorithm>
 
+const T Milieu::white[] = {(T)255, (T)255, (T)255};
 
-const T    Milieu::white[] = { (T)255, (T)255, (T)255 };
-
-
-Milieu::Milieu( int _width, int _height ) : UImg( _width, _height, 1, 3 ),
-                                            width(_width), height(_height),
-                                            mortsAge( 0 ), mortsCollision( 0 )
+Milieu::Milieu(int _width, int _height) : UImg(_width, _height, 1, 3),
+                                          width(_width), height(_height),
+                                          mortsAge(0), mortsCollision(0), fabrique(nullptr)
 {
 
    cout << "const Milieu" << endl;
 
-   std::srand( time(NULL) );
-
+   std::srand(time(NULL));
 }
 
-
-Milieu::~Milieu( void )
+Milieu::~Milieu(void)
 {
 
    cout << "dest Milieu" << endl;
-
 }
 
-
-void Milieu::step( void )
+void Milieu::step(void)
 {
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
@@ -36,8 +32,7 @@ void Milieu::step( void )
 
    for (size_t i = 0; i < listeBestioles.size(); i++)
    {
-     // for (size_t j = i + 1; j < listeBestioles.size(); j++) // 
-      for (size_t j  = 0; i < listeBestioles.size(); i++)
+      for (size_t j = i + 1; j < listeBestioles.size(); j++) // chaque paire une seule fois
       {
          if (i != j) {
             Bestiole &a = listeBestioles[i]; // Bestiole 1
@@ -63,10 +58,12 @@ void Milieu::step( void )
    for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
 
-      it->action( *this );
-      it->draw( *this );
+      it->action(*this);
+      it->draw(*this);
 
    } // for
+
+   std::vector<Bestiole> clones;
 
    for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
@@ -80,32 +77,40 @@ void Milieu::step( void )
          ++mortsAge; // se sabe la causa
       }
       
-      if (Aleatoire::evenement(0.0003))
+      if (!it->estMorte() && Aleatoire::evenement(0.0003))
       {
-         it->clone();
+         clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
       }
 
 
-   it->vieillir();
-   if ( it->getAge() >= it->getAgeLimite() ) {
-      it->mourir();
-      ++mortsAge;                       // se sabe la causa
    }
-  }
 
+   // Les parcours sont termines : les effacements ne peuvent plus invalider leurs iterateurs.
+   listeBestioles.erase(
+      std::remove_if(listeBestioles.begin(), listeBestioles.end(),
+                     [](const Bestiole& b) { return b.estMorte(); }),
+      listeBestioles.end());
+
+   // Les clones gardent la position de leur parent (pas d'initCoords)
+   for (Bestiole &c : clones)
+      listeBestioles.push_back(std::move(c));
+
+      
+   if (Aleatoire::evenement(0.02))// Juste pour tester
+   {
+      addMember(fabrique ? fabrique->creerBestiole() : Bestiole());   // meme distribution que la population initiale
+      listeBestioles.back().draw(*this);
+   }
 }
 
-
-int Milieu::nbVoisins( const Bestiole & b )
+int Milieu::nbVoisins(const Bestiole &b)
 {
 
-   int         nb = 0;
+   int nb = 0;
 
-
-   for ( std::vector<Bestiole>::iterator it = listeBestioles.begin() ; it != listeBestioles.end() ; ++it )
-      if ( !(b == *it) && b.jeTeVois(*it) )
+   for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
+      if (!(b == *it) && b.jeTeVois(*it))
          ++nb;
 
    return nb;
-
 }

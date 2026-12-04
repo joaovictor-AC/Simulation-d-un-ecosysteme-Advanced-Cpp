@@ -20,6 +20,8 @@ namespace
 
 int Bestiole::next = 0;
 
+const double Bestiole::MAX_VITESSE = 10.;   // utilisee par getVitesseMax()
+
 const int Bestiole::NB_MAX = 3;
 const int Bestiole::DUREE_FUITE = 20;
 const double Bestiole::FACTEUR_FUITE = 3.;
