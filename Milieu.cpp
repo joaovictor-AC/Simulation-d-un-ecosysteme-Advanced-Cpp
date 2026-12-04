@@ -1,6 +1,9 @@
 #include "Milieu.h"
 #include "Aleatoire.h"
 #include "FabriqueBestioles.h"
+#include "FabriqueComportements.h"
+#include <utility>
+#include <memory>
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
@@ -113,4 +116,57 @@ int Milieu::nbVoisins(const Bestiole &b)
          ++nb;
 
    return nb;
+}
+
+
+bool Milieu::tuerBestiole(int id)
+{
+    for (Bestiole &b : listeBestioles)
+    {
+        if (b.getId() == id)
+        {
+            b.mourir();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Milieu::clonerBestiole(int id)
+{
+    for (Bestiole &b : listeBestioles)
+    {
+        if (b.getId() == id && !b.estMorte())
+        {
+            Bestiole enfant = b.clone();
+
+            listeBestioles.push_back(std::move(enfant));
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Milieu::changerPersonnalite(int id, TypeComportement type)
+{
+    for (Bestiole &b : listeBestioles)
+    {
+        if (b.getId() == id && !b.estMorte())
+        {
+            std::unique_ptr<Comportement> nouveau =
+                FabriqueComportements::creer(type);
+
+            if (!nouveau)
+                return false;
+
+            b.setComportement(std::move(nouveau));
+
+            return true;
+        }
+    }
+
+    return false;
 }

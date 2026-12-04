@@ -84,7 +84,7 @@ int main()
    };
    FabriqueBestioles          fabrique( distribution );
    
-   Aquarium       ecosysteme( 1280, 960, 30 );
+   Aquarium       ecosysteme( 1280, 800, 30 );
    ecosysteme.getMilieu().setFabrique( &fabrique );   // naissances en cours de simulation
 
    for ( int i = 1; i <= 20; ++i )

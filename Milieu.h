@@ -4,6 +4,7 @@
 
 #include "UImg.h"
 #include "Bestiole.h"
+#include "distributionComportement.h"
 
 #include <iostream>
 #include <vector>
@@ -47,6 +48,10 @@ public :
    void addMember( const Bestiole & b ) { listeBestioles.push_back(b); listeBestioles.back().initCoords(width, height); }
    int nbVoisins( const Bestiole & b );
 
+
+   bool tuerBestiole(int id);
+   bool clonerBestiole(int id);
+   bool changerPersonnalite(int id, TypeComportement type);
 };
 
 
