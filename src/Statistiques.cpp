@@ -7,6 +7,15 @@
 #include <locale>
 #include <sstream>
 #include <stdexcept>
+#include <cerrno>
+#include <cstring>
+#include <sys/stat.h>
+
+namespace
+{
+   const char *const fichierSimulationCsv = "results/simulation_statistiques.csv";
+   const char *const fichierBestiolesCsv = "results/bestiole_statistiques.csv";
+}
 
 void Statistiques::copierFichier(const std::string &source, const std::string &destination)
 {
@@ -34,14 +43,17 @@ void Statistiques::copierFichier(const std::string &source, const std::string &d
 }
 
 Statistiques::Statistiques()
-    : fichierSimulation("simulation_statistiques.csv")
 {
+   if (::mkdir("results", 0777) != 0 && errno != EEXIST)
+      throw std::runtime_error(std::string("Impossible de creer results/ : ") + std::strerror(errno));
+
+   fichierSimulation.open(fichierSimulationCsv);
    if (!fichierSimulation)
-      throw std::runtime_error("Impossible d'ouvrir le fichier « simulation_statistiques.csv »");
+      throw std::runtime_error(std::string("Impossible d'ouvrir ") + fichierSimulationCsv);
 
    fichierSimulation << "pas,population,mort_age,mort_collision,gregaire,peureuse,kamikaze,prevoyante,multiple\n";
    if (!fichierSimulation)
-      throw std::runtime_error("Impossible d'ecrire le fichier « simulation_statistiques.csv »");
+      throw std::runtime_error(std::string("Impossible d'ecrire ") + fichierSimulationCsv);
 }
 
 // Le flux se ferme automatiquement, y compris si une exception est lancee.
@@ -88,16 +100,16 @@ void Statistiques::enregistrerSimulation(unsigned long long pas, const Milieu &m
 void Statistiques::sauvegarderBestioles()
 {
    // Les lignes CSV ont une longueur variable : reecrire le tableau actualise.
-   std::ofstream file_bestiole("bestiole_statistiques.csv", std::ios::trunc);
+   std::ofstream file_bestiole(fichierBestiolesCsv, std::ios::trunc);
    if (!file_bestiole)
-      throw std::runtime_error("Impossible d'ouvrir le fichier « bestiole_statistiques.csv »");
+      throw std::runtime_error(std::string("Impossible d'ouvrir ") + fichierBestiolesCsv);
    file_bestiole << "id,age,age_limite,x,y,vitesse_effective,orientation,proba_mort_collision,comportement,camouflage,yeux,oreilles,carapace,nageoires,etat\n";
    for (const auto &entree : lignesBestioles)
       file_bestiole << entree.second;
 
    file_bestiole.close();
    if (!file_bestiole)
-      throw std::runtime_error("Impossible d'ecrire le fichier « bestiole_statistiques.csv »");
+      throw std::runtime_error(std::string("Impossible d'ecrire ") + fichierBestiolesCsv);
 }
 
 void Statistiques::copierAuPas(unsigned long long pas)
@@ -107,10 +119,10 @@ void Statistiques::copierAuPas(unsigned long long pas)
       throw std::runtime_error("Impossible de finaliser les statistiques avant la copie");
 
    const std::string suffixe = "_pas_" + std::to_string(pas) + ".csv";
-   const std::string simulation = "simulation_statistiques" + suffixe;
-   const std::string bestioles = "bestiole_statistiques" + suffixe;
-   copierFichier("simulation_statistiques.csv", simulation);
-   copierFichier("bestiole_statistiques.csv", bestioles);
+   const std::string simulation = "results/simulation_statistiques" + suffixe;
+   const std::string bestioles = "results/bestiole_statistiques" + suffixe;
+   copierFichier(fichierSimulationCsv, simulation);
+   copierFichier(fichierBestiolesCsv, bestioles);
 }
 
 void Statistiques::terminer()
