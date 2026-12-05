@@ -9,7 +9,8 @@ class FabriqueBestioles {
 private:
     ConfigurationAquarium configuration;
 
-    static const double PROBA_EQUIPEMENT;
+    static const double PROBA_ACCESSOIRES;
+    static const double PROBA_CAPTEURS;
 
 public:
     explicit FabriqueBestioles(const ConfigurationAquarium& config);

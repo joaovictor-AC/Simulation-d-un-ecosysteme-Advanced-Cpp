@@ -4,7 +4,9 @@
 #include "Aleatoire.h"
 #include "distributionComportement.h"
 
-const double FabriqueBestioles::PROBA_EQUIPEMENT = 0.5;
+const double FabriqueBestioles::PROBA_ACCESSOIRES = 0.5;
+const double FabriqueBestioles::PROBA_CAPTEURS = 0.5;
+
 
 FabriqueBestioles::FabriqueBestioles(
     const ConfigurationAquarium& config
@@ -28,18 +30,26 @@ Bestiole FabriqueBestioles::creerBestiole(void) const
     }
 
     // 2. Création de la bestiole avec son comportement
+    // Bestiole b(
+    //     Aleatoire::entier(1000, 2000),
+    //     Aleatoire::reel(1., 4.),
+    //     30.,
+    //     Aleatoire::reel(0.05, 0.30),
+    //     FabriqueComportements::creer(type)
+    // );
+    // FabriqueBestioles.cpp
     Bestiole b(
-        Aleatoire::entier(1000, 2000),
-        Aleatoire::reel(1., 4.),
-        30.,
-        Aleatoire::reel(0.05, 0.30),
-        FabriqueComportements::creer(type)
-    );
+    Aleatoire::entier(static_cast<int>(configuration.ageLimite.min),
+                      static_cast<int>(configuration.ageLimite.max)),
+    Aleatoire::reel(configuration.vitesseCroisiere.min, configuration.vitesseCroisiere.max),
+    Aleatoire::reel(configuration.taille.min, configuration.taille.max),
+    Aleatoire::reel(configuration.probaMortCollision.min, configuration.probaMortCollision.max),
+    FabriqueComportements::creer(type));
 
     // 3. Attribution des équipements selon la configuration
 
     // Yeux
-    if (Aleatoire::evenement(PROBA_EQUIPEMENT)) {
+    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
         b.equiperYeux(
             Aleatoire::reel(configuration.distanceYeux.min,
                             configuration.distanceYeux.max),
@@ -51,7 +61,7 @@ Bestiole FabriqueBestioles::creerBestiole(void) const
     }
 
     // Oreilles
-    if (Aleatoire::evenement(PROBA_EQUIPEMENT)) {
+    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
         b.equiperOreilles(
             Aleatoire::reel(configuration.distanceOreilles.min,
                             configuration.distanceOreilles.max),
@@ -61,7 +71,7 @@ Bestiole FabriqueBestioles::creerBestiole(void) const
     }
 
     // Nageoires
-    if (Aleatoire::evenement(PROBA_EQUIPEMENT)) {
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
         b.equiperNageoires(
             Aleatoire::reel(configuration.nu.min,
                             configuration.nu.max)
@@ -69,7 +79,7 @@ Bestiole FabriqueBestioles::creerBestiole(void) const
     }
 
     // Carapace
-    if (Aleatoire::evenement(PROBA_EQUIPEMENT)) {
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
         b.equiperCarapace(
             Aleatoire::reel(configuration.coeff_mort.min,
                             configuration.coeff_mort.max),
@@ -79,7 +89,7 @@ Bestiole FabriqueBestioles::creerBestiole(void) const
     }
 
     // Camouflage
-    if (Aleatoire::evenement(PROBA_EQUIPEMENT)) {
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
         b.equiperCamouflage(
             Aleatoire::reel(configuration.psi.min,
                             configuration.psi.max)

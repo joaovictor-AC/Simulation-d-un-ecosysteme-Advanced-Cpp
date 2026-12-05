@@ -79,9 +79,15 @@ void Milieu::step(void)
          it->mourir();
          ++mortsAge; // mort de vieillesse
       }
+<<<<<<< Updated upstream:Milieu.cpp
       
       //clonage aléatoire (check si ajouté à la liste des bestioles)
       if (!it->estMorte() && Aleatoire::evenement(0.0003))
+=======
+
+      // clonage aléatoire (check si ajouté à la liste des bestioles)
+      if (!it->estMorte() && Aleatoire::evenement(config.TAUX_CLONAGE))
+>>>>>>> Stashed changes:src/Milieu.cpp
       {
          clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
       }
@@ -100,7 +106,7 @@ void Milieu::step(void)
       listeBestioles.push_back(std::move(c));
 
       
-   if (fabrique && Aleatoire::evenement(0.02))
+   if (fabrique && Aleatoire::evenement(config.TAUX_NAISSANCE))
    {
       addMember(fabrique->creerBestiole());
       listeBestioles.back().draw(*this);

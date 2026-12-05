@@ -10,6 +10,14 @@ struct Intervalle {
 
 struct ConfigurationAquarium {
 
+    Intervalle ageLimite          = {1000, 2000};
+    Intervalle vitesseCroisiere   = {1.0, 4.0};
+    Intervalle taille             = {30.0, 30.0};   // taille fixe si min == max
+    Intervalle probaMortCollision = {0.05, 0.30};
+
+    float TAUX_NAISSANCE = 0.02f;
+    float TAUX_CLONAGE   = 0.0003f;
+
     // Probabilités des comportements définies par l'utilisateur
     DistributionComportement distribution = {
         {TypeComportement::GREGAIRE, 20.0},
@@ -22,22 +30,21 @@ struct ConfigurationAquarium {
     // Yeux
     Intervalle angleYeux = {0.5236, 2.0944};
     Intervalle distanceYeux = {50.0, 200.0};
-    Intervalle gammaYeux = {0.5, 1.0};
+    Intervalle gammaYeux = {0.5, 1.0}; //capacité de détection
 
     // Oreilles
     Intervalle distanceOreilles = {50.0, 250.0};
-    Intervalle gammaOreilles = {0.5, 1.0};
+    Intervalle gammaOreilles = {0.5, 1.0}; //capacité de détection
 
     // Nageoires
-    Intervalle nu = {1.0, 2.0};
+    Intervalle nu = {1.0, 2.0}; //coeff multiplicateur de vitesse
 
     // Carapace
-// Carapace
-    Intervalle coeff_mort = {1.0, 5.0};
-    Intervalle eta = {1.0, 5.0};
+    Intervalle coeff_mort = {1.0, 5.0}; //coeff de réduction de mort lors d'une collision
+    Intervalle eta = {1.0, 5.0}; //coeff de réduction de vitesse
 
     // Camouflage
-    Intervalle psi = {0.1, 0.9};
+    Intervalle psi = {0.1, 0.9}; //capacité de camouflage
 };
 
 #endif

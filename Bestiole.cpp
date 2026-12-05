@@ -18,10 +18,11 @@ int Bestiole::next = 0;
 
 const double Bestiole::MAX_VITESSE = 10.;   // utilisee par getVitesseMax()
 
-const int Bestiole::NB_MAX = 3;
-const int Bestiole::DUREE_FUITE = 20;
-const double Bestiole::FACTEUR_FUITE = 3.;
+const int Bestiole::NB_MAX = 3; //si Peureuse et elle voit plus de NB_MAX, elle fuit
+// const int Bestiole::DUREE_FUITE = 20;
+const double Bestiole::FACTEUR_FUITE = 10.; //facteur mult de vitesse lors de fuite
 const int Bestiole::HORIZON = 10;
+//durée personnalité si personnalité multiples
 const int Bestiole::DUREE_PERSONNALITE_MIN = 50;
 const int Bestiole::DUREE_PERSONNALITE_MAX = 149;
 
@@ -106,12 +107,21 @@ void Bestiole::action( Milieu & monMilieu )
 {
    if ( estMorte() ) return;
 
+<<<<<<< Updated upstream:Bestiole.cpp
    // 1. perception : la bestiole filtre la population du milieu avec ses capteurs
    Detection d = detecterProches( monMilieu.getBestioles() );
 
    // 2. décision : le comportement modifie orientation et/ou facteur de vitesse
    if ( comportement )
       comportement->agir( *this, d.proches, d.plusProche );
+=======
+    // DÉTECTION : la bestiole détecte les bestioles proches avec ses capteurs
+    Detection d = detecterProches(monMilieu.getBestioles());
+
+    //Le comportement modifie orientation et/ou facteur de vitesse
+    if (comportement)
+        comportement->agir(*this, d.proches, d.plusProche);
+>>>>>>> Stashed changes:src/Bestiole.cpp
 
    // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
    bouge( monMilieu.getWidth(), monMilieu.getHeight() );

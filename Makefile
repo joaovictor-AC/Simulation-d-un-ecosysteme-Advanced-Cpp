@@ -1,3 +1,10 @@
+<<<<<<< Updated upstream
+=======
+CXX ?= g++
+CPPFLAGS += -Iinclude -Iexternal
+CXXFLAGS ?= -O2 -Wall -std=c++14
+LDLIBS += -lX11 -lpthread
+>>>>>>> Stashed changes
 
 main : main.cpp FabriqueBestioles.o FabriqueComportements.o Aquarium.o Bestiole.o Milieu.o Gregaire.o Kamikaze.o Peureuse.o Prevoyante.o PersoMultiples.o
 	g++ -O2 -Wall -std=c++11 -o main main.cpp FabriqueBestioles.o FabriqueComportements.o Aquarium.o Bestiole.o Milieu.o Gregaire.o Kamikaze.o Peureuse.o Prevoyante.o PersoMultiples.o -I . -lX11 -lpthread
