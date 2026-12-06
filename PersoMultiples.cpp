@@ -5,8 +5,8 @@
 #include "Peureuse.h"
 #include "Kamikaze.h"
 #include "Prevoyante.h"
-#include <cstdlib>
 #include "Aleatoire.h"
+#include <memory>
 
 PersoMultiples::PersoMultiples()
    : courant( nullptr ), compteur( 0 ), vitesseNormale( 0. ), init( false )
@@ -14,29 +14,23 @@ PersoMultiples::PersoMultiples()
 }
 
 PersoMultiples::PersoMultiples( const PersoMultiples & p )
-   : courant( p.courant ? p.courant->clone() : nullptr ),
+   : courant( p.courant ? std::unique_ptr<Comportement>( p.courant->clone() ) : nullptr ),
      compteur( p.compteur ), vitesseNormale( p.vitesseNormale ), init( p.init )
 {
 }
 
-PersoMultiples::~PersoMultiples()
-{
-   delete courant;
-}
-
 void PersoMultiples::changer( Bestiole & b )
 {
-   delete courant;
-   b.setVitesse( vitesseNormale );          // annule une éventuelle fuite en cours
+   b.setVitesse( vitesseNormale ); // annule une éventuelle fuite en cours
 
-   switch ( rand() % 4 ) {                  // jamais PersoMultiples : pas de récursion
-      case 0 : courant = new Gregaire();   break;
-      case 1 : courant = new Peureuse();   break;
-      case 2 : courant = new Kamikaze();   break;
-      default: courant = new Prevoyante(); break;
+   switch ( Aleatoire::entier( 0, 3 ) ) { // jamais PersoMultiples : pas de récursion
+      case 0 : courant.reset( new Gregaire() );   break;
+      case 1 : courant.reset( new Peureuse() );   break;
+      case 2 : courant.reset( new Kamikaze() );   break;
+      default: courant.reset( new Prevoyante() ); break;
    }
-   compteur = Aleatoire::entier(Bestiole::DUREE_PERSONNALITE_MIN,
-                               Bestiole::DUREE_PERSONNALITE_MAX);
+   compteur = Aleatoire::entier( Bestiole::DUREE_PERSONNALITE_MIN,
+                                 Bestiole::DUREE_PERSONNALITE_MAX );
 }
 
 void PersoMultiples::agir( Bestiole & b, const std::vector<Bestiole*> & proches, Bestiole * plusProche )

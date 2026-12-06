@@ -2,31 +2,30 @@
 #ifndef _PersoMultiples_H_
 #define _PersoMultiples_H_
 
+#include <memory>
 #include <vector>
 #include "Comportement.h"
 
 class PersoMultiples : public Comportement
 {
 private:
-   Comportement *courant;
+   std::unique_ptr<Comportement> courant;
    int compteur;
    double vitesseNormale;
    bool init;
-   void changer(Bestiole &b);
+   void changer(Bestiole& b);
 
-public:
+public :
    PersoMultiples();
-   PersoMultiples(const PersoMultiples &autre);
-   ~PersoMultiples() override;
-   PersoMultiples &operator=(const PersoMultiples &) = delete;
+   PersoMultiples(const PersoMultiples& autre);
+   PersoMultiples& operator=(const PersoMultiples&) = delete;
 
-   void agir(Bestiole &b,
-             const std::vector<Bestiole *> &proches,
-             Bestiole *plusProche) override;
+   void agir( Bestiole & b,
+              const std::vector<Bestiole*> & proches,
+              Bestiole * plusProche ) override;
 
-   const char *getNom() const override { return "PersoMultiples"; }
-   Comportement *clone() const override { return new PersoMultiples(*this); }
-   Couleur getCouleur() const override { return Couleur{150, 0, 200}; }
+   Comportement * clone() const override { return new PersoMultiples( *this ); }
+   Couleur getCouleur() const override { return Couleur{ 150, 0, 200 }; }
 };
 
 #endif

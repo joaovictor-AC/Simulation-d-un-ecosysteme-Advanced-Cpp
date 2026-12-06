@@ -1,6 +1,6 @@
 #include "Aquarium.h"
 #include "Milieu.h"
-#include "FabriqueBestioles.h"          
+#include "FabriqueBestiolesStd.h"          
 
 #include <iostream>
 
@@ -81,8 +81,10 @@ int main()
       { TypeComportement::PREVOYANTE, static_cast<double>( pPrevoyante ) },
       { TypeComportement::MULTIPLE,   static_cast<double>( pMultiple ) }
    };
-   FabriqueBestioles          fabrique( distribution );
-   
+ConfigurationAquarium config;
+config.distribution = distribution;
+
+FabriqueBestiolesStd fabrique(config);   
    Aquarium       ecosysteme( 1280, 800, 30 );
    ecosysteme.getMilieu().setFabrique( &fabrique );   // naissances en cours de simulation
 

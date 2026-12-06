@@ -2,11 +2,6 @@
 #include "Milieu.h"
 #include "Comportement.h"
 #include "Aleatoire.h"
-#include "Gregaire.h"
-#include "Kamikaze.h"
-#include "Peureuse.h"
-#include "PersoMultiples.h"
-#include "Prevoyante.h"
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -21,31 +16,55 @@ namespace
 
 int Bestiole::next = 0;
 
-const double Bestiole::MAX_VITESSE = 10.; // utilisee par getVitesseMax()
+const double Bestiole::MAX_VITESSE = 10.;   // utilisee par getVitesseMax()
 
-const int Bestiole::NB_MAX = 3;
-const int Bestiole::DUREE_FUITE = 20;
-const double Bestiole::FACTEUR_FUITE = 3.;
+const int Bestiole::NB_MAX = 3; //si Peureuse et elle voit plus de NB_MAX, elle fuit
+// const int Bestiole::DUREE_FUITE = 20;
+const double Bestiole::FACTEUR_FUITE = 10.; //facteur mult de vitesse lors de fuite
 const int Bestiole::HORIZON = 10;
+//durée personnalité si personnalité multiples
 const int Bestiole::DUREE_PERSONNALITE_MIN = 50;
 const int Bestiole::DUREE_PERSONNALITE_MAX = 149;
 
-Bestiole::Bestiole()
-    : Bestiole(Aleatoire::entier(1000, 2000), Aleatoire::reel(1., 4.), 30, Aleatoire::reel(0.05, 0.30))
-{
-    equiperYeux(Aleatoire::reel(0, 30.), Aleatoire::reel(PI / 6., 2. * PI / 3.),
-                Aleatoire::reel(0.5, 1.));
-    equiperOreilles(Aleatoire::reel(0., 50.), Aleatoire::reel(0.5, 1.));
-    equiperNageoires(Aleatoire::reel(1., 2.));
-    equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
-    equiperCamouflage(Aleatoire::reel(0.1, 0.9));
-}
+// Bestiole::Bestiole()
+//     : Bestiole(Aleatoire::entier(1000, 2000), Aleatoire::reel(1., 4.), 30, Aleatoire::reel(0.05, 0.30))
+// {
+//     equiperYeux(Aleatoire::reel(0, 30.), Aleatoire::reel(PI / 6., 2. * PI / 3.),
+//                 Aleatoire::reel(0.5, 1.));
+//     equiperOreilles(Aleatoire::reel(0., 50.), Aleatoire::reel(0.5, 1.));
+//     equiperNageoires(Aleatoire::reel(1., 2.));
+//     equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
+//     equiperCamouflage(Aleatoire::reel(0.1, 0.9));
+// }
 
-Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
-    : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
-      vitesse(vitesseCroisiere), vitesseCroisiere(vitesseCroisiere),
-      taille(taille), probaMortCollision(probaMortCollision), comportement(new Gregaire)
+
+// Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
+//     : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
+//       vitesse(vitesseCroisiere), vitesseCroisiere(vitesseCroisiere),
+//       taille(taille), probaMortCollision(probaMortCollision), comportement(new Gregaire)
+// {
+//     if (ageLimite <= 0 || !std::isfinite(vitesseCroisiere) || vitesseCroisiere < 0. ||
+//         !std::isfinite(taille) || taille <= 0. || !std::isfinite(probaMortCollision) ||
+//         probaMortCollision < 0. || probaMortCollision > 1.)
+//         throw std::invalid_argument("Parametres de Bestiole invalides");
+// }
+
+
+Bestiole::Bestiole(int ageLimite, double vitesseCroisiere,
+                   double taille, double probaMortCollision, 
+                    std::unique_ptr<Comportement> comportement)
+    : id(++next),
+      ageLimite(ageLimite),
+      orientation(Aleatoire::reel(0., 2. * PI)),
+      vitesse(vitesseCroisiere),
+      vitesseCroisiere(vitesseCroisiere),
+      taille(taille),
+      probaMortCollision(probaMortCollision),
+      comportement(std::move(comportement))
+
 {
+    if (!this->comportement)
+        throw std::invalid_argument("Comportement obligatoire");
     if (ageLimite <= 0 || !std::isfinite(vitesseCroisiere) || vitesseCroisiere < 0. ||
         !std::isfinite(taille) || taille <= 0. || !std::isfinite(probaMortCollision) ||
         probaMortCollision < 0. || probaMortCollision > 1.)
@@ -62,42 +81,23 @@ Bestiole::Bestiole(const Bestiole &b)
       carapace(b.carapace ? new Carapace(*b.carapace) : nullptr),
       nageoires(b.nageoires ? new Nageoires(*b.nageoires) : nullptr),
       camouflage(b.camouflage ? new Camouflage(*b.camouflage) : nullptr) {}
-Bestiole &Bestiole::operator=(const Bestiole &b)
-{
-    if (this != &b)
-    {
-        Bestiole copie(b);
-        copie.id = id;
-        *this = std::move(copie);
-    }
-    return *this;
-}
 Bestiole::Bestiole(Bestiole &&) noexcept = default;
 Bestiole &Bestiole::operator=(Bestiole &&) noexcept = default;
 Bestiole::~Bestiole() = default;
 
-Bestiole Bestiole::clone() const
+void Bestiole::action( Milieu & monMilieu )
 {
-    Bestiole enfant(*this);
-    enfant.age = 0;
-    enfant.marqueeMorte = false;
-    return enfant;
-}
+   if ( estMorte() ) return;
 
-void Bestiole::action(Milieu &monMilieu)
-{
-    if (estMorte())
-        return;
-
-    // 1. perception : la bestiole filtre la population du milieu avec ses capteurs
+    // DÉTECTION : la bestiole détecte les bestioles proches avec ses capteurs
     Detection d = detecterProches(monMilieu.getBestioles());
 
-    // 2. décision : le comportement modifie orientation et/ou facteur de vitesse
+    //Le comportement modifie orientation et/ou facteur de vitesse
     if (comportement)
         comportement->agir(*this, d.proches, d.plusProche);
 
-    // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
-    bouge(monMilieu.getWidth(), monMilieu.getHeight());
+   // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
+   bouge( monMilieu.getWidth(), monMilieu.getHeight() );
 }
 
 void Bestiole::agir(const Detection &detection)
@@ -172,13 +172,14 @@ bool Bestiole::jeTeVois(const Bestiole &b) const
     return d == 0. || std::abs(std::remainder(direction - orientation, 2. * PI)) <= yeux->angle / 2.;
 }
 Detection Bestiole::detecterProches(
-    std::vector<Bestiole> &bestioles) const
+    std::vector<std::unique_ptr<Bestiole>> &bestioles) const
 {
     Detection resultat;
     double minimum = std::numeric_limits<double>::infinity();
 
-    for (Bestiole &autre : bestioles)
+    for (std::unique_ptr<Bestiole> &p : bestioles)
     {
+        Bestiole &autre = *p;
         if (!jeTeVois(autre))
             continue;
 
@@ -319,24 +320,18 @@ void Bestiole::draw(UImg &support) const
     const float opacite = static_cast<float>(1.0 - getCamouflage());
 
     // Representation approchee des portees ; jeTeVois conserve le calcul exact.
-    if (oreilles && oreilles->gamma > 0.)
-    {
+    if (oreilles && oreilles->gamma > 0.) {
         support.draw_circle(cx, cy, static_cast<int>(std::round(oreilles->distance)), bleu, 0.12f);
     }
-    if (yeux && yeux->gamma > 0.)
-    {
-        if (yeux->angle >= 2. * PI - 1e-9)
-        {
+    if (yeux && yeux->gamma > 0.) {
+        if (yeux->angle >= 2. * PI - 1e-9) {
             support.draw_circle(cx, cy, static_cast<int>(std::round(yeux->distance)), jaune, 0.18f);
-        }
-        else
-        {
+        } else {
             const int segments = 32;
             cimg_library::CImg<int> points(segments + 2, 2, 1, 1, 0);
             points(0, 0) = cx;
             points(0, 1) = cy;
-            for (int i = 0; i <= segments; ++i)
-            {
+            for (int i = 0; i <= segments; ++i) {
                 const double angle = orientation - yeux->angle / 2. + yeux->angle * i / segments;
                 points(i + 1, 0) = static_cast<int>(std::round(x + std::cos(angle) * yeux->distance));
                 points(i + 1, 1) = static_cast<int>(std::round(y - std::sin(angle) * yeux->distance));

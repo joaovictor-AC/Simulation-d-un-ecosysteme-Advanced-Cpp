@@ -57,15 +57,17 @@ public:
     static const int HORIZON;
     static const int DUREE_PERSONNALITE_MIN, DUREE_PERSONNALITE_MAX;
 
-    Bestiole(); // Attributs et caracteristiques des cinq equipements tires au hasard.
-    explicit Bestiole(int ageLimite, double vitesseCroisiere = 2.,
-                      double taille = 16., double probaMortCollision = 0.1);
+    explicit Bestiole(int ageLimite, double vitesseCroisiere,
+                      double taille, double probaMortCollision, std::unique_ptr<Comportement> comportement);
     Bestiole(const Bestiole &);            // Nouvelle identite, copie profonde de l'etat.
-    Bestiole &operator=(const Bestiole &); // Conserve l'identite du destinataire.
+    Bestiole &operator=(const Bestiole &) = delete; // Bestiole est abstraite : pas de copie par affectation.
     Bestiole(Bestiole &&) noexcept;
     Bestiole &operator=(Bestiole &&) noexcept;
-    ~Bestiole();
-    Bestiole clone() const; // Nouveau-ne : age nul et nouvel identifiant.
+    virtual ~Bestiole();   // virtuel : detruit correctement une espece derivee via un Bestiole*
+
+    // Chaque espece se clone elle-meme (nouveau-ne : age nul, nouvel identifiant).
+    // Methode virtuelle pure : Bestiole est une classe abstraite.
+    virtual std::unique_ptr<Bestiole> clone() const = 0;
 
     void action(Milieu &);
     void agir(const Detection &);
@@ -77,7 +79,7 @@ public:
     double distance(const Bestiole &) const;
     bool enCollision(const Bestiole &) const;
     bool jeTeVois(const Bestiole &) const; // Yeux OU oreilles.
-    Detection detecterProches(std::vector<Bestiole> &bestioles) const;
+    Detection detecterProches(std::vector<std::unique_ptr<Bestiole>> &bestioles) const;
     std::vector<const Bestiole *> detecterCollisions(const std::vector<Bestiole> &) const;
 
     void setComportement(std::unique_ptr<Comportement>);
@@ -114,5 +116,9 @@ public:
     void initCoords(int xLim, int yLim);
     void draw(UImg &) const;
     friend bool operator==(const Bestiole &a, const Bestiole &b) { return a.id == b.id; }
+
+protected:
+    // Utilise par clone() des especes derivees : age et etat de mort sont prives.
+    void devenirNouveauNe() { age = 0; marqueeMorte = false; }
 };
 #endif

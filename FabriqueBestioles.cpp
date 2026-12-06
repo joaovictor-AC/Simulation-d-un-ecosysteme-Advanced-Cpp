@@ -1,46 +1,87 @@
+
 #include "FabriqueBestioles.h"
 #include "FabriqueComportements.h"
 #include "Aleatoire.h"
- 
- 
-const double   FabriqueBestioles::PROBA_EQUIPEMENT = 0.5;
- 
- 
-Bestiole FabriqueBestioles::creerBestiole( void ) const
+#include "distributionComportement.h"
+
+const double FabriqueBestioles::PROBA_ACCESSOIRES = 0.5;
+const double FabriqueBestioles::PROBA_CAPTEURS = 0.5;
+
+
+FabriqueBestioles::FabriqueBestioles(
+    const ConfigurationAquarium& config
+)
+    : configuration(config)
+{}
+
+std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
 {
- 
-   const double        PI = 3.14159265358979323846;
- 
-   // 1. Tirage pondéré du type de comportement (somme des pourcentages = 100)
-   double              r = Aleatoire::reel( 0., 100. );
-   TypeComportement    type = distribution.back().type;
- 
-   for ( const ConfigComportement & c : distribution ) {
-      if ( r < c.probabilite ) { type = c.type; break; }
-      r -= c.probabilite;
-   }
- 
-   // 2. Caractéristiques de base : ageLimite, vitesse, taille, proba de mort en collision
-   Bestiole            b( Aleatoire::entier( 1000, 2000 ), Aleatoire::reel( 1., 4. ),
-                          30., Aleatoire::reel( 0.05, 0.30 ) );
- 
-   // 3. Equipements : chacun présent avec la probabilité PROBA_EQUIPEMENT
-   if ( Aleatoire::evenement( PROBA_EQUIPEMENT ) )
-      b.equiperYeux( Aleatoire::reel( 0., 30. ), Aleatoire::reel( PI / 6., 2. * PI / 3. ), Aleatoire::reel( 0.5, 1. ) );
-   if ( Aleatoire::evenement( PROBA_EQUIPEMENT ) )
-      b.equiperOreilles( Aleatoire::reel( 0., 50. ), Aleatoire::reel( 0.5, 1. ) );
-   if ( Aleatoire::evenement( PROBA_EQUIPEMENT ) )
-      b.equiperNageoires( Aleatoire::reel( 1., 2. ) );
-   if ( Aleatoire::evenement( PROBA_EQUIPEMENT ) )
-      b.equiperCarapace( Aleatoire::reel( 1., 3. ), Aleatoire::reel( 1., 2. ) );
-   if ( Aleatoire::evenement( PROBA_EQUIPEMENT ) )
-      b.equiperCamouflage( Aleatoire::reel( 0.1, 0.9 ) );
- 
-   // 4. Comportement tiré à l'étape 1
-   // 4. Attribution du comportement
-   b.setComportement(FabriqueComportements::creer(type));
-   
-   return b;
- 
+    // 1. Tirage pondéré du comportement selon la distribution choisie
+    // par l'utilisateur
+    double r = Aleatoire::reel(0., 100.);
+    TypeComportement type = configuration.distribution.back().type;
+
+    for (const ConfigComportement& c : configuration.distribution) {
+        if (r < c.probabilite) {
+            type = c.type;
+            break;
+        }
+        r -= c.probabilite;
+    }
+
+    // 2. Création de la bestiole avec son comportement :
+    // déléguée à la méthode fabrique (l'espèce dépend de la fabrique concrète)
+    std::unique_ptr<Bestiole> b = nouvelleBestiole(FabriqueComportements::creer(type));
+
+    // 3. Attribution des équipements selon la configuration
+
+    // Yeux
+    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
+        b->equiperYeux(
+            Aleatoire::reel(configuration.distanceYeux.min,
+                            configuration.distanceYeux.max),
+            Aleatoire::reel(configuration.angleYeux.min,
+                            configuration.angleYeux.max),
+            Aleatoire::reel(configuration.gammaYeux.min,
+                            configuration.gammaYeux.max)
+        );
+    }
+
+    // Oreilles
+    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
+        b->equiperOreilles(
+            Aleatoire::reel(configuration.distanceOreilles.min,
+                            configuration.distanceOreilles.max),
+            Aleatoire::reel(configuration.gammaOreilles.min,
+                            configuration.gammaOreilles.max)
+        );
+    }
+
+    // Nageoires
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+        b->equiperNageoires(
+            Aleatoire::reel(configuration.nu.min,
+                            configuration.nu.max)
+        );
+    }
+
+    // Carapace
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+        b->equiperCarapace(
+            Aleatoire::reel(configuration.coeff_mort.min,
+                            configuration.coeff_mort.max),
+            Aleatoire::reel(configuration.eta.min,
+                            configuration.eta.max)
+        );
+    }
+
+    // Camouflage
+    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+        b->equiperCamouflage(
+            Aleatoire::reel(configuration.psi.min,
+                            configuration.psi.max)
+        );
+    }
+
+    return b;
 }
- 

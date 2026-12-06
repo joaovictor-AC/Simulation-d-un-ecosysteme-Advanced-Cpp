@@ -26,7 +26,7 @@ Milieu::~Milieu(void)
    cout << "dest Milieu" << endl;
 }
 
-void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
+void Milieu::step(void)
 {
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
@@ -38,8 +38,8 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
       for (size_t j = i + 1; j < listeBestioles.size(); j++) // chaque paire une seule fois
       {
          if (i != j) {
-            Bestiole &a = listeBestioles[i]; // Bestiole 1
-            Bestiole &b = listeBestioles[j]; // Bestiole 2
+            Bestiole &a = *listeBestioles[i]; // Bestiole 1
+            Bestiole &b = *listeBestioles[j]; // Bestiole 2
 
             if (!a.enCollision(b))
                continue;
@@ -58,57 +58,52 @@ void Milieu::step(const std::function<void(const Bestiole &)> & onMort)
 
    ////////////////////////////////////////////////////////////////
 
-   for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
+   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
 
-      it->action(*this);
-      it->draw(*this);
+      (*it)->action(*this);
+      (*it)->draw(*this);
 
    } // for
 
-   std::vector<Bestiole> clones;
+   std::vector<std::unique_ptr<Bestiole>> clones;
 
-   for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
+   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
    {
-      if (it->estMorte())
+      if ((*it)->estMorte())
          continue; 
 
-      it->vieillir();
-      if (it->getAge() >= it->getAgeLimite())
+      (*it)->vieillir();
+      if ((*it)->getAge() >= (*it)->getAgeLimite())
       {
-         it->mourir();
+         (*it)->mourir();
          ++mortsAge; // mort de vieillesse
       }
-      
-      //clonage aléatoire (check si ajouté à la liste des bestioles)
-      if (!it->estMorte() && Aleatoire::evenement(0.0003))
+
+      // clonage aléatoire (check si ajouté à la liste des bestioles)
+      if (!(*it)->estMorte() && fabrique && Aleatoire::evenement(fabrique->getConfiguration().TAUX_CLONAGE))
       {
-         clones.push_back(it->clone());   // ajoute apres la boucle : push_back invaliderait « it »
+         clones.push_back((*it)->clone());   // ajoute apres la boucle : push_back invaliderait « it »
       }
 
 
    }
 
-   if (onMort)
-      for (const Bestiole &b : listeBestioles)
-         if (b.estMorte())
-            onMort(b);
-
    // Les parcours sont termines : les effacements ne peuvent plus invalider leurs iterateurs.
    listeBestioles.erase(
       std::remove_if(listeBestioles.begin(), listeBestioles.end(),
-                     [](const Bestiole& b) { return b.estMorte(); }),
+                     [](const std::unique_ptr<Bestiole>& b) { return b->estMorte(); }),
       listeBestioles.end());
 
    // Les clones gardent la position de leur parent (pas d'initCoords)
-   for (Bestiole &c : clones)
+   for (std::unique_ptr<Bestiole> &c : clones)
       listeBestioles.push_back(std::move(c));
 
       
-   if (Aleatoire::evenement(0.02))// Juste pour tester
+   if (fabrique && Aleatoire::evenement(fabrique->getConfiguration().TAUX_NAISSANCE))
    {
-      addMember(fabrique ? fabrique->creerBestiole() : Bestiole());   // meme distribution que la population initiale
-      listeBestioles.back().draw(*this);
+      addMember(fabrique->creerBestiole());
+      listeBestioles.back()->draw(*this);
    }
 }
 
@@ -117,8 +112,8 @@ int Milieu::nbVoisins(const Bestiole &b)
 
    int nb = 0;
 
-   for (std::vector<Bestiole>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
-      if (!(b == *it) && b.jeTeVois(*it))
+   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
+      if (!(b == **it) && b.jeTeVois(**it))
          ++nb;
 
    return nb;
@@ -127,11 +122,11 @@ int Milieu::nbVoisins(const Bestiole &b)
 
 bool Milieu::tuerBestiole(int id)
 {
-    for (Bestiole &b : listeBestioles)
+    for (std::unique_ptr<Bestiole> &b : listeBestioles)
     {
-        if (b.getId() == id)
+        if (b->getId() == id)
         {
-            b.mourir();
+            b->mourir();
             return true;
         }
     }
@@ -154,21 +149,32 @@ bool Milieu::tuerBestiole(int id)
 //     }
 //     return false;
 // }
+bool Milieu::naissance()
+{
+    if (!fabrique)
+        return false;
+
+    addMember(fabrique->creerBestiole());
+    listeBestioles.back()->draw(*this);
+
+    return true;
+}
+
 
 bool Milieu::clonerBestiole(int id)
 {
     for (size_t i = 0; i < listeBestioles.size(); ++i)
     {
-        if (listeBestioles[i].getId() == id &&
-            !listeBestioles[i].estMorte())
+        if (listeBestioles[i]->getId() == id &&
+            !listeBestioles[i]->estMorte())
         {
-            Bestiole enfant = listeBestioles[i].clone();
+            std::unique_ptr<Bestiole> enfant = listeBestioles[i]->clone();
 
             // Donner une nouvelle position au clone
-            enfant.initCoords(width, height);
+            enfant->initCoords(width, height);
             //affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
-            cout << "Original ID : " << listeBestioles[i].getId() << endl;
-            cout << "Clone ID : " << enfant.getId() << endl;
+            cout << "Original ID : " << listeBestioles[i]->getId() << endl;
+            cout << "Clone ID : " << enfant->getId() << endl;
             listeBestioles.push_back(std::move(enfant));
 
             return true;
@@ -180,9 +186,9 @@ bool Milieu::clonerBestiole(int id)
 
 bool Milieu::changerPersonnalite(int id, TypeComportement type)
 {
-    for (Bestiole &b : listeBestioles)
+    for (std::unique_ptr<Bestiole> &b : listeBestioles)
     {
-        if (b.getId() == id && !b.estMorte())
+        if (b->getId() == id && !b->estMorte())
         {
             std::unique_ptr<Comportement> nouveau =
                 FabriqueComportements::creer(type);
@@ -190,7 +196,7 @@ bool Milieu::changerPersonnalite(int id, TypeComportement type)
             if (!nouveau)
                 return false;
 
-            b.setComportement(std::move(nouveau));
+            b->setComportement(std::move(nouveau));
 
             return true;
         }
