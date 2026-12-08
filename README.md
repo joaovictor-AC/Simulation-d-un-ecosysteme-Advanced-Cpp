@@ -68,4 +68,4 @@ Exécutez `make test` pour lancer les tests sans fenêtre. Les résultats des sc
 
 - [Sujet du BE](docs/BE.pdf)
 - [Compte rendu des tests](docs/tests.md)
-- [Diagrammes UML](docs/uml/index.html) : cas d'utilisation, diagrammes de classes et de séquences
+- [Diagrammes UML](docs/uml) : cas d'utilisation, diagrammes de classes et de séquences
