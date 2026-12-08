@@ -1,3 +1,5 @@
 *.csv
 *.o
 main
+/build/
+/results/*.csv

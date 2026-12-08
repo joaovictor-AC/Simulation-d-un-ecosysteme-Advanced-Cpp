@@ -58,14 +58,17 @@ public:
     static const int DUREE_PERSONNALITE_MIN, DUREE_PERSONNALITE_MAX;
 
     Bestiole(); // Attributs et caracteristiques des cinq equipements tires au hasard.
-    explicit Bestiole(int ageLimite, double vitesseCroisiere = 2.,
-                      double taille = 16., double probaMortCollision = 0.1);
+    explicit Bestiole(int ageLimite, double vitesseCroisiere,
+                      double taille, double probaMortCollision, std::unique_ptr<Comportement> comportement);
     Bestiole(const Bestiole &);            // Nouvelle identite, copie profonde de l'etat.
-    Bestiole &operator=(const Bestiole &); // Conserve l'identite du destinataire.
+    Bestiole &operator=(const Bestiole &) = delete; // Bestiole est abstraite : pas de copie par affectation.
     Bestiole(Bestiole &&) noexcept;
     Bestiole &operator=(Bestiole &&) noexcept;
-    ~Bestiole();
-    Bestiole clone() const; // Nouveau-ne : age nul et nouvel identifiant.
+    virtual ~Bestiole();   // virtuel : detruit correctement une espece derivee via un Bestiole*
+
+    // Chaque espece se clone elle-meme (nouveau-ne : age nul, nouvel identifiant).
+    // Methode virtuelle pure : Bestiole est une classe abstraite.
+    virtual std::unique_ptr<Bestiole> clone() const = 0;
 
     void action(Milieu &);
     void agir(const Detection &);
@@ -77,8 +80,8 @@ public:
     double distance(const Bestiole &) const;
     bool enCollision(const Bestiole &) const;
     bool jeTeVois(const Bestiole &) const; // Yeux OU oreilles.
-    Detection detecterProches(std::vector<Bestiole> &bestioles) const;
-    std::vector<const Bestiole *> detecterCollisions(const std::vector<Bestiole> &) const;
+    Detection detecterProches(std::vector<std::unique_ptr<Bestiole>> &bestioles) const;
+    std::vector<const Bestiole *> detecterCollisions(const std::vector<std::unique_ptr<Bestiole>> &) const;
 
     void setComportement(std::unique_ptr<Comportement>);
     void setComportement(const Comportement &);
@@ -100,6 +103,10 @@ public:
     double getVitesseEffective() const;
     double getProbaMortCollision() const;
     double getCamouflage() const;
+    double getYeux() const;
+    double getOreilles() const;
+    double getCarapace() const;
+    double getNageoires() const;
     const Comportement &getComportement() const;
 
     bool possede(TypeEquipement type) const;
@@ -110,9 +117,13 @@ public:
     void equiperCarapace(double omega = 2., double eta = 1.5);
     void equiperNageoires(double nu = 1.5);
     void equiperCamouflage(double valeur = 0.5);
-
+    
     void initCoords(int xLim, int yLim);
     void draw(UImg &) const;
     friend bool operator==(const Bestiole &a, const Bestiole &b) { return a.id == b.id; }
+
+protected:
+    // Utilise par clone() des especes derivees : age et etat de mort sont prives.
+    void devenirNouveauNe() { age = 0; marqueeMorte = false; }
 };
 #endif

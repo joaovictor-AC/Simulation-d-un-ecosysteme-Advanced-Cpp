@@ -1,0 +1,1 @@
+To run the project `make run` or `make` and `./build/main`
