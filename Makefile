@@ -29,4 +29,7 @@ run: $(TARGET)
 clean:
 	rm -rf build
 
+clean_results:
+	rm -rf results
+
 -include $(DEPS)
