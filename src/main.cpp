@@ -1,102 +1,43 @@
 #include "Aquarium.h"
 #include "Milieu.h"
 #include "FabriqueBestiolesStd.h"
-
+#include "Statistiques.h"
+#include "Aleatoire.h"
+#include <fstream>
 #include <iostream>
+#include <stdexcept>
 
-using namespace std;
-
-int main()
+int main(int argc, char **argv)
 {
-    int pGregaire;
-    int pPeureuse;
-    int pKamikaze;
-    int pPrevoyante;
-    int pMultiple;
+    try {
+        ConfigurationAquarium config;
+        config.graine = std::random_device{}();
+        if (argc == 2) {
+            std::ifstream fichier(argv[1]);
+            if (!fichier) throw std::runtime_error("Configuration introuvable");
+            config.lire(fichier);
+        } else if (argc == 1) {
+            const char *noms[] = {"Gregaire", "Peureuse", "Kamikaze", "Prevoyante", "Multiple"};
+            for (std::size_t i = 0; i < config.distribution.size(); ++i) {
+                std::cout << "Probabilite " << noms[i] << " (%) : ";
+                int valeur;
+                if (!(std::cin >> valeur)) throw std::invalid_argument("Saisir un pourcentage entier");
+                if (valeur < 0 || valeur > 100) throw std::invalid_argument("Pourcentage hors de [0,100]");
+                config.distribution[i].probabilite = valeur;
+            }
+        } else throw std::invalid_argument("Usage : build/main [configuration.txt]");
 
-    cout << "Probabilite Gregaire (%) : ";
-    cin >> pGregaire;
-
-    if (pGregaire < 0 || pGregaire > 100)
-    {
-
-        cout << "Erreur : les probabilites doivent etre comprises entre 0 et 100."
-             << endl;
+        FabriqueBestiolesStd fabrique(config);
+        Aleatoire::initialiser(config.graine);
+        Aquarium aquarium(config.largeur, config.hauteur, 30);
+        aquarium.getMilieu().setFabrique(&fabrique);
+        for (int i = 0; i < config.population; ++i)
+            aquarium.getMilieu().addMember(fabrique.creerBestiole());
+        Statistiques statistiques(config);
+        std::cout << "Resultats : " << statistiques.dossier() << '\n';
+        aquarium.run(statistiques);
+    } catch (const std::exception &erreur) {
+        std::cerr << "Erreur : " << erreur.what() << '\n';
         return 1;
     }
-
-    cout << "Probabilite Peureuse (%) : ";
-    cin >> pPeureuse;
-
-    if (pPeureuse < 0 || pPeureuse > 100)
-    {
-
-        cout << "Erreur : les probabilites doivent etre comprises entre 0 et 100."
-             << endl;
-        return 1;
-    }
-
-    cout << "Probabilite Kamikaze (%) : ";
-    cin >> pKamikaze;
-
-    if (pKamikaze < 0 || pKamikaze > 100)
-    {
-
-        cout << "Erreur : les probabilites doivent etre comprises entre 0 et 100."
-             << endl;
-        return 1;
-    }
-
-    cout << "Probabilite Preoyante (%) : ";
-    cin >> pPrevoyante;
-
-    if (pPrevoyante < 0 || pPrevoyante > 100)
-    {
-
-        cout << "Erreur : les probabilites doivent etre comprises entre 0 et 100."
-             << endl;
-        return 1;
-    }
-
-    cout << "Probabilite Multiple (%) : ";
-    cin >> pMultiple;
-
-    if (pMultiple < 0 || pMultiple > 100)
-    {
-
-        cout << "Erreur : les probabilites doivent etre comprises entre 0 et 100."
-             << endl;
-        return 1;
-    }
-
-    int somme = pGregaire + pPeureuse + pKamikaze + pPrevoyante + pMultiple;
-
-    if (somme != 100)
-    {
-        cout << "Erreur : la somme des probabilites doit etre egale a 100%."
-             << endl;
-        return 1;
-    }
-
-    DistributionComportement distribution = {
-        {TypeComportement::GREGAIRE, static_cast<double>(pGregaire)},
-        {TypeComportement::PEUREUSE, static_cast<double>(pPeureuse)},
-        {TypeComportement::KAMIKAZE, static_cast<double>(pKamikaze)},
-        {TypeComportement::PREVOYANTE, static_cast<double>(pPrevoyante)},
-        {TypeComportement::MULTIPLE, static_cast<double>(pMultiple)}};
-    ConfigurationAquarium config;
-    config.distribution = distribution;
-
-    FabriqueBestiolesStd fabrique(config);
-    // const int largeur = cimg_library::CImgDisplay::screen_width();
-    // const int hauteur = static_cast<int>(cimg_library::CImgDisplay::screen_height() * 0.8);
-
-    Aquarium ecosysteme(1280, 800, 30);
-    ecosysteme.getMilieu().setFabrique(&fabrique); // naissances en cours de simulation
-
-    for (int i = 1; i <= 20; ++i)
-        ecosysteme.getMilieu().addMember(fabrique.creerBestiole());
-    ecosysteme.run();
-
-    return 0;
 }

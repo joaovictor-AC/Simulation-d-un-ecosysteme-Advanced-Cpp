@@ -4,86 +4,37 @@
 #include "FabriqueComportements.h"
 #include <utility>
 #include <memory>
-#include <cstdlib>
-#include <ctime>
+#include <set>
+#include <limits>
+#include <stdexcept>
 #include <algorithm>
 #include <map>
+#include <cmath>
 
 const T Milieu::white[] = {(T)255, (T)255, (T)255};
 
 Milieu::Milieu(int _width, int _height) : UImg(_width, _height, 1, 3),
                                           width(_width), height(_height),
                                           mortsAge(0), mortsCollision(0), fabrique(nullptr)
-{
+{}
 
-   cout << "const Milieu" << endl;
-
-   std::srand(time(NULL));
-}
-
-Milieu::~Milieu(void)
-{
-
-   cout << "dest Milieu" << endl;
-}
+Milieu::~Milieu(void) = default;
 
 void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
 {
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
 
-   //////////////// COLLISION ////////////////////////////////
-
-   for (size_t i = 0; i < listeBestioles.size(); i++)
-   {
-      for (size_t j = i + 1; j < listeBestioles.size(); j++) // chaque paire une seule fois
-      {
-         if (i != j) {
-            Bestiole &a = *listeBestioles[i]; // Bestiole 1
-            Bestiole &b = *listeBestioles[j]; // Bestiole 2
-
-            if (!a.enCollision(b))
-               continue;
-
-            a.collision(b);
-            b.collision(a);
-
-            if (a.estMorte())
-               ++mortsCollision;
-            if (b.estMorte())
-               ++mortsCollision;
-         }
-      }
-   }
-
-   ////////////////////////////////////////////////////////////////
-
-   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
-   {
-
-      (*it)->action(*this);
-      (*it)->draw(*this);
-
-   } // for
-
+   avancer();
    std::vector<std::unique_ptr<Bestiole>> clones;
 
-   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
-   {
-      if ((*it)->estMorte())
-         continue;
-
-      (*it)->vieillir();
-      if ((*it)->getAge() >= (*it)->getAgeLimite())
-      {
-         (*it)->mourir();
-         ++mortsAge; // mort de vieillesse
-      }
-
-      // clonage aléatoire (check si ajouté à la liste des bestioles)
-      if (!(*it)->estMorte() && fabrique && Aleatoire::evenement(fabrique->getConfiguration().TAUX_CLONAGE))
-      {
-         clones.push_back((*it)->clone());   // ajoute apres la boucle : push_back invaliderait « it »
+   for (const auto &parent : listeBestioles) {
+      if (parent->estMorte()) continue;
+      parent->vieillir();
+      if (parent->estMorte()) {
+         ++mortsAge;
+      } else if (fabrique && Aleatoire::evenement(fabrique->getConfiguration().TAUX_CLONAGE)) {
+         clones.push_back(parent->clone());
       }
    }
 
@@ -99,37 +50,27 @@ void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
                       { return b->estMorte(); }),
        listeBestioles.end());
 
-   // Les clones gardent la position de leur parent (pas d'initCoords)
+   // Ajouter apres les parcours pour ne pas invalider leurs iterateurs.
    for (std::unique_ptr<Bestiole> &c : clones)
-      listeBestioles.push_back(std::move(c));
+   {
+      ajouterClone(std::move(c));
+   }
 
-      
    if (fabrique && Aleatoire::evenement(fabrique->getConfiguration().TAUX_NAISSANCE))
    {
-      addMember(fabrique->creerBestiole());
-      listeBestioles.back()->draw(*this);
+      naissance();
    }
-}
-
-int Milieu::nbVoisins(const Bestiole &b)
-{
-
-   int nb = 0;
-
-   for (std::vector<std::unique_ptr<Bestiole>>::iterator it = listeBestioles.begin(); it != listeBestioles.end(); ++it)
-      if (!(b == **it) && b.jeTeVois(**it))
-         ++nb;
-
-   return nb;
+   for (const auto &b : listeBestioles) b->draw(*this);
 }
 
 bool Milieu::tuerBestiole(int id)
 {
     for (std::unique_ptr<Bestiole> &b : listeBestioles)
     {
-        if (b->getId() == id)
+        if (b->getId() == id && !b->estMorte())
         {
             b->mourir();
+            ++mortsExternes;
             return true;
         }
     }
@@ -137,74 +78,51 @@ bool Milieu::tuerBestiole(int id)
    return false;
 }
 
-// bool Milieu::clonerBestiole(int id)
-// {
-//     for (Bestiole &b : listeBestioles)
-//     {
-//         if (b.getId() == id && !b.estMorte())
-//         {
-//             Bestiole enfant = b.clone();
-
-//             listeBestioles.push_back(std::move(enfant));
-
-//             return true;
-//         }
-//     }
-//     return false;
-// }
 bool Milieu::naissance()
 {
     if (!fabrique)
         return false;
 
     addMember(fabrique->creerBestiole());
-    listeBestioles.back()->draw(*this);
+    ++naissances;
 
     return true;
 }
 
 
+void Milieu::ajouterClone(std::unique_ptr<Bestiole> clone)
+{
+   // Le clone peut apparaitre partout dans l'aquarium.
+   const double xParent = clone->getX(), yParent = clone->getY();
+   do {
+      clone->initCoords(width, height);
+   } while ((width > 1 || height > 1) &&
+            clone->getX() == xParent && clone->getY() == yParent);
+   listeBestioles.push_back(std::move(clone));
+   ++clonages;
+}
+
 bool Milieu::clonerBestiole(int id)
 {
-    for (size_t i = 0; i < listeBestioles.size(); ++i)
-    {
-        if (listeBestioles[i]->getId() == id &&
-            !listeBestioles[i]->estMorte())
-        {
-            std::unique_ptr<Bestiole> enfant = listeBestioles[i]->clone();
-
-            // Donner une nouvelle position au clone
-            enfant->initCoords(width, height);
-            //affichage de l'ID du clone permet de repérer dans la sim si elle a été bien clonée ou pas
-            cout << "Original ID : " << listeBestioles[i]->getId() << endl;
-            cout << "Clone ID : " << enfant->getId() << endl;
-            listeBestioles.push_back(std::move(enfant));
-
+   for (const auto &parent : listeBestioles) {
+      if (parent->getId() == id && !parent->estMorte()) {
+         ajouterClone(parent->clone());
          return true;
       }
    }
-
    return false;
 }
 
 bool Milieu::changerPersonnalite(int id, TypeComportement type)
 {
-    for (std::unique_ptr<Bestiole> &b : listeBestioles)
-    {
-        if (b->getId() == id && !b->estMorte())
-        {
-            std::unique_ptr<Comportement> nouveau =
-                FabriqueComportements::creer(type);
-
-            if (!nouveau)
-               return false;
-
-            b->setComportement(std::move(nouveau));
-
+   for (auto &b : listeBestioles) {
+      if (b->getId() == id && !b->estMorte()) {
+         auto nouveau = FabriqueComportements::creer(type);
+         if (!nouveau) return false;
+         b->setComportement(std::move(nouveau));
          return true;
       }
    }
-
    return false;
 }
 
@@ -234,4 +152,37 @@ std::map<TypeComportement, double> Milieu::getPourcentagesComportements() const
          entree.second = 100.0 * entree.second / total;
    }
    return pourcentages;
+}
+
+void Milieu::avancer()
+{
+   if (listeBestioles.empty()) return;
+   double vitesseMax = 0.;
+   double tailleMin = listeBestioles.front()->getTaille();
+   for (auto &b : listeBestioles) {
+      b->choisirMouvement(*this);
+      vitesseMax = std::max(vitesseMax, b->getVitesseEffective());
+      tailleMin = std::min(tailleMin, b->getTaille());
+   }
+
+   // Une decision de comportement par pas. Limiter le trajet entre deux controles.
+   const double nombre = std::ceil(4. * vitesseMax / tailleMin);
+   if (!(nombre < std::numeric_limits<int>::max()))
+      throw std::invalid_argument("Vitesse trop grande pour la taille des bestioles");
+   const int subdivisions = std::max(1, static_cast<int>(nombre));
+   std::set<std::pair<size_t, size_t>> contacts;
+   for (int k = 0; k <= subdivisions; ++k) {
+      for (size_t i = 0; i < listeBestioles.size(); ++i)
+         for (size_t j = i + 1; j < listeBestioles.size(); ++j) {
+            Bestiole &a = *listeBestioles[i], &b = *listeBestioles[j];
+            const auto paire = std::make_pair(i, j);
+            if (!a.enCollision(b)) { contacts.erase(paire); continue; }
+            if (!contacts.insert(paire).second) continue;
+            a.collision(b);
+            b.collision(a);
+            mortsCollision += a.estMorte() + b.estMorte();
+         }
+      if (k < subdivisions)
+         for (auto &b : listeBestioles) b->bouge(width, height, 1. / subdivisions);
+   }
 }

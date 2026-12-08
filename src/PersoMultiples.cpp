@@ -8,6 +8,11 @@
 #include "Aleatoire.h"
 #include <memory>
 
+namespace {
+constexpr int DUREE_PERSONNALITE_MIN = 50;
+constexpr int DUREE_PERSONNALITE_MAX = 149;
+}
+
 PersoMultiples::PersoMultiples()
    : courant( nullptr ), compteur( 0 ), vitesseNormale( 0. ), init( false )
 {
@@ -29,8 +34,8 @@ void PersoMultiples::changer( Bestiole & b )
       case 2 : courant.reset( new Kamikaze() );   break;
       default: courant.reset( new Prevoyante() ); break;
    }
-   compteur = Aleatoire::entier( Bestiole::DUREE_PERSONNALITE_MIN,
-                                 Bestiole::DUREE_PERSONNALITE_MAX );
+   compteur = Aleatoire::entier( DUREE_PERSONNALITE_MIN,
+                                 DUREE_PERSONNALITE_MAX );
 }
 
 void PersoMultiples::agir( Bestiole & b, const std::vector<Bestiole*> & proches, Bestiole * plusProche )

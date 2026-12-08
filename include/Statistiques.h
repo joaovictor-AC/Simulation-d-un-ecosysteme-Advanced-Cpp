@@ -5,16 +5,19 @@
 #include <map>
 #include <string>
 
+struct ConfigurationAquarium;
 class Bestiole;
 class Milieu;
 
 class Statistiques
 {
 private:
+    std::string repertoire, fichierSimulationCsv, fichierBestiolesCsv;
     std::ofstream fichierSimulation;
     std::map<int, std::string> lignesBestioles;
 public:
-    Statistiques();
+    explicit Statistiques(const ConfigurationAquarium &config);
+    const std::string &dossier() const { return repertoire; }
     ~Statistiques();
 
     void copierFichier(const std::string &source, const std::string &destination);

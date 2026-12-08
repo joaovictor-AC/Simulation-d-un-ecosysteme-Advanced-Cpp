@@ -7,8 +7,9 @@ TARGET := build/main
 SOURCES := $(wildcard src/*.cpp)
 OBJECTS := $(patsubst src/%.cpp,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
+TEST_OBJECTS := $(filter-out build/main.o build/Aquarium.o,$(OBJECTS))
 
-.PHONY: all main run clean
+.PHONY: all main run clean test
 
 all: $(TARGET)
 
@@ -26,6 +27,15 @@ build:
 run: $(TARGET)
 	./$(TARGET)
 
+TESTS := $(patsubst tests/%.cpp,build/%,$(wildcard tests/test_*.cpp))
+
+test: $(TESTS)
+	@mkdir -p build/test-runs
+	@set -e; for t in $(abspath $(TESTS)); do (cd build/test-runs && "$$t"); done
+
+build/test_%: tests/test_%.cpp $(TEST_OBJECTS) Makefile | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -UNDEBUG -MMD -MP -MF $@.d $(LDFLAGS) -o $@ $< $(TEST_OBJECTS) $(LDLIBS)
+
 clean:
 	rm -rf build
 
@@ -33,3 +43,4 @@ clean_results:
 	rm -rf results
 
 -include $(DEPS)
+-include $(addsuffix .d,$(TESTS))

@@ -14,7 +14,6 @@
 #include <utility>
 #include <memory>
 
-using namespace std;
 
 
 class FabriqueBestioles;
@@ -27,6 +26,9 @@ private :
    int                     width, height;
    std::vector<std::unique_ptr<Bestiole>>   listeBestioles;   // pointeurs : une espece derivee n'est pas tronquee
 
+   int mortsExternes = 0, naissances = 0, clonages = 0;
+   void avancer();
+   void ajouterClone(std::unique_ptr<Bestiole> clone);
    int   mortsAge;
    int   mortsCollision;
 
@@ -44,19 +46,20 @@ public :
    std::vector<std::unique_ptr<Bestiole>> &getBestioles(void) { return listeBestioles; };
    const std::vector<std::unique_ptr<Bestiole>> &getBestioles(void) const { return listeBestioles; }
 
+   int getMortsExternes() const { return mortsExternes; }
+   int getNaissances() const { return naissances; }
+   int getClonages() const { return clonages; }
    int getMortsAge(void) const { return mortsAge; }
    int getMortsCollision(void) const { return mortsCollision; }
    std::map<TypeComportement, double> getPourcentagesComportements() const;
 
    void step(const std::function<void(const Bestiole &)> &onMort = {});
 
-   // void addMember( const Bestiole & b ) { listeBestioles.push_back(b); listeBestioles.back().initCoords(width, height); }
    void addMember(std::unique_ptr<Bestiole> b)
    {
       b->initCoords(width, height);
       listeBestioles.push_back(std::move(b));
    }
-   int nbVoisins( const Bestiole & b );
 
 
    bool tuerBestiole(int id);

@@ -16,40 +16,6 @@ namespace
 
 int Bestiole::next = 0;
 
-const double Bestiole::MAX_VITESSE = 10.;   // utilisee par getVitesseMax()
-
-const int Bestiole::NB_MAX = 3; //si Peureuse et elle voit plus de NB_MAX, elle fuit
-// const int Bestiole::DUREE_FUITE = 20;
-const double Bestiole::FACTEUR_FUITE = 10.; //facteur mult de vitesse lors de fuite
-const int Bestiole::HORIZON = 10;
-//durée personnalité si personnalité multiples
-const int Bestiole::DUREE_PERSONNALITE_MIN = 50;
-const int Bestiole::DUREE_PERSONNALITE_MAX = 149;
-
-// Bestiole::Bestiole()
-//     : Bestiole(Aleatoire::entier(1000, 2000), Aleatoire::reel(1., 4.), 30, Aleatoire::reel(0.05, 0.30))
-// {
-//     equiperYeux(Aleatoire::reel(0, 30.), Aleatoire::reel(PI / 6., 2. * PI / 3.),
-//                 Aleatoire::reel(0.5, 1.));
-//     equiperOreilles(Aleatoire::reel(0., 50.), Aleatoire::reel(0.5, 1.));
-//     equiperNageoires(Aleatoire::reel(1., 2.));
-//     equiperCarapace(Aleatoire::reel(1., 3.), Aleatoire::reel(1., 2.));
-//     equiperCamouflage(Aleatoire::reel(0.1, 0.9));
-// }
-
-
-// Bestiole::Bestiole(int ageLimite, double vitesseCroisiere, double taille, double probaMortCollision)
-//     : id(++next), ageLimite(ageLimite), orientation(Aleatoire::reel(0., 2. * PI)),
-//       vitesse(vitesseCroisiere), vitesseCroisiere(vitesseCroisiere),
-//       taille(taille), probaMortCollision(probaMortCollision), comportement(new Gregaire)
-// {
-//     if (ageLimite <= 0 || !std::isfinite(vitesseCroisiere) || vitesseCroisiere < 0. ||
-//         !std::isfinite(taille) || taille <= 0. || !std::isfinite(probaMortCollision) ||
-//         probaMortCollision < 0. || probaMortCollision > 1.)
-//         throw std::invalid_argument("Parametres de Bestiole invalides");
-// }
-
-
 Bestiole::Bestiole(int ageLimite, double vitesseCroisiere,
                    double taille, double probaMortCollision, 
                     std::unique_ptr<Comportement> comportement)
@@ -85,7 +51,7 @@ Bestiole::Bestiole(Bestiole &&) noexcept = default;
 Bestiole &Bestiole::operator=(Bestiole &&) noexcept = default;
 Bestiole::~Bestiole() = default;
 
-void Bestiole::action( Milieu & monMilieu )
+void Bestiole::choisirMouvement( Milieu & monMilieu )
 {
    if ( estMorte() ) return;
 
@@ -96,23 +62,16 @@ void Bestiole::action( Milieu & monMilieu )
     if (comportement)
         comportement->agir(*this, d.proches, d.plusProche);
 
-   // 3. déplacement : lit l'orientation et la vitesse effective déjà modifiées
-   bouge( monMilieu.getWidth(), monMilieu.getHeight() );
 }
 
-void Bestiole::agir(const Detection &detection)
-{
-    if (!estMorte())
-        comportement->agir(*this, detection.proches, detection.plusProche);
-}
-void Bestiole::bouge(int xLim, int yLim)
+void Bestiole::bouge(int xLim, int yLim, double fraction)
 {
     if (xLim <= 0 || yLim <= 0)
         throw std::invalid_argument("Dimensions du milieu invalides");
     if (estMorte())
         return;
-    double nx = x + std::cos(orientation) * getVitesseEffective();
-    double ny = y - std::sin(orientation) * getVitesseEffective();
+    double nx = x + std::cos(orientation) * getVitesseEffective() * fraction;
+    double ny = y - std::sin(orientation) * getVitesseEffective() * fraction;
     // Repli sur les bords, y compris plusieurs rebonds dans un seul pas.
     const auto replier = [](double &position, int limite)
     {
@@ -192,14 +151,6 @@ Detection Bestiole::detecterProches(
             resultat.plusProche = &autre;
         }
     }
-    return resultat;
-}
-std::vector<const Bestiole *> Bestiole::detecterCollisions(const std::vector<std::unique_ptr<Bestiole>> &bestioles) const
-{
-    std::vector<const Bestiole *> resultat;
-    for (const auto &autre : bestioles)
-        if (enCollision(*autre))
-            resultat.push_back(autre.get());
     return resultat;
 }
 void Bestiole::setComportement(std::unique_ptr<Comportement> c)

@@ -3,12 +3,11 @@
 #include "Statistiques.h"
 #include <exception>
 #include <limits>
+#include <iostream>
 
 Aquarium::Aquarium(int width, int height, int _delay)
-    : CImgDisplay(), delay(_delay)
+    : CImgDisplay(), flotte(new Milieu(width, height)), delay(_delay)
 {
-   flotte = new Milieu(width, height);
-
    assign(
        *flotte,
        "Simulation d'ecosysteme",
@@ -16,19 +15,14 @@ Aquarium::Aquarium(int width, int height, int _delay)
        false);
 }
 
-Aquarium::~Aquarium(void)
+Aquarium::~Aquarium() = default;
+
+void Aquarium::run(Statistiques &statistiques)
 {
 
-   delete flotte;
+   std::cout << "running Aquarium" << std::endl;
 
-   cout << "dest Aquarium" << endl;
-}
-void Aquarium::run(void)
-{
-
-   cout << "running Aquarium" << endl;
-
-   Statistiques statistiques;
+   statistiques.enregistrerSimulation(0, *flotte);
    unsigned long long pas = 0;
 
    const auto enregistrerBestiole = [&](const Bestiole &b)
@@ -58,17 +52,17 @@ void Aquarium::run(void)
             try
             {
                statistiques.copierAuPas(pas);
-               cout << "Copies des CSV sauvegardees au pas " << pas << endl;
+               std::cout << "Copies des CSV sauvegardees au pas " << pas << std::endl;
             }
             catch (const std::exception &erreur)
             {
-               cerr << "Echec de la sauvegarde : " << erreur.what() << endl;
+               std::cerr << "Echec de la sauvegarde : " << erreur.what() << std::endl;
             }
          }
          else if (touche == cimg::keyN)
          {
             if (flotte->naissance())
-               cout << "Nouvelle bestiole nee !" << endl;
+               std::cout << "Nouvelle bestiole nee !" << std::endl;
          }
          else if (touche == cimg::keyM ||
                   touche == cimg::keyC ||
@@ -76,55 +70,55 @@ void Aquarium::run(void)
          {
             int id;
 
-            cout << "\nIdentifiant de la Bestiole : ";
+            std::cout << "\nIdentifiant de la Bestiole : ";
 
-            if (!(cin >> id))
+            if (!(std::cin >> id))
             {
-               cout << "Identifiant invalide." << endl;
-               cin.clear();
-               cin.ignore(std::numeric_limits<streamsize>::max(), '\n');
+               std::cout << "Identifiant invalide." << std::endl;
+               std::cin.clear();
+               std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             }
             else
             {
-               cin.ignore(std::numeric_limits<streamsize>::max(), '\n');
+               std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
                if (touche == cimg::keyM)
                {
                   if (flotte->tuerBestiole(id))
-                     cout << "Bestiole marquee comme morte." << endl;
+                     std::cout << "Bestiole marquee comme morte." << std::endl;
                   else
-                     cout << "Bestiole introuvable." << endl;
+                     std::cout << "Bestiole introuvable." << std::endl;
                }
 
                else if (touche == cimg::keyC)
                {
                   if (flotte->clonerBestiole(id))
-                     cout << "Bestiole clonee." << endl;
+                     std::cout << "Bestiole clonee." << std::endl;
                   else
-                     cout << "Bestiole introuvable ou deja morte." << endl;
+                     std::cout << "Bestiole introuvable ou deja morte." << std::endl;
                }
 
                else if (touche == cimg::keyP)
                {
                   int choix;
 
-                  cout << "\nChoisir une personnalite :" << endl;
-                  cout << "1 - Gregaire" << endl;
-                  cout << "2 - Peureuse" << endl;
-                  cout << "3 - Kamikaze" << endl;
-                  cout << "4 - Prevoyante" << endl;
-                  cout << "5 - Multiple" << endl;
-                  cout << "Votre choix : ";
+                  std::cout << "\nChoisir une personnalite :" << std::endl;
+                  std::cout << "1 - Gregaire" << std::endl;
+                  std::cout << "2 - Peureuse" << std::endl;
+                  std::cout << "3 - Kamikaze" << std::endl;
+                  std::cout << "4 - Prevoyante" << std::endl;
+                  std::cout << "5 - Multiple" << std::endl;
+                  std::cout << "Votre choix : ";
 
-                  if (!(cin >> choix))
+                  if (!(std::cin >> choix))
                   {
-                     cout << "Choix invalide." << endl;
-                     cin.clear();
-                     cin.ignore(std::numeric_limits<streamsize>::max(), '\n');
+                     std::cout << "Choix invalide." << std::endl;
+                     std::cin.clear();
+                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                   }
                   else
                   {
-                     cin.ignore(std::numeric_limits<streamsize>::max(), '\n');
+                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
                      TypeComportement type;
                      bool choixValide = true;
@@ -153,15 +147,15 @@ void Aquarium::run(void)
 
                      default:
                         choixValide = false;
-                        cout << "Personnalite invalide." << endl;
+                        std::cout << "Personnalite invalide." << std::endl;
                      }
 
                      if (choixValide)
                      {
                         if (flotte->changerPersonnalite(id, type))
-                           cout << "Personnalite modifiee." << endl;
+                           std::cout << "Personnalite modifiee." << std::endl;
                         else
-                           cout << "Bestiole introuvable ou deja morte." << endl;
+                           std::cout << "Bestiole introuvable ou deja morte." << std::endl;
                      }
                   }
                }

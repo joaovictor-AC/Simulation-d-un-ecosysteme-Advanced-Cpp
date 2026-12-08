@@ -13,8 +13,6 @@ class FabriqueBestioles {
 private:
     ConfigurationAquarium configuration;
 
-    static const double PROBA_ACCESSOIRES;
-    static const double PROBA_CAPTEURS;
 
 protected:
     // Methode fabrique (factory method) : quelle espece de bestiole creer

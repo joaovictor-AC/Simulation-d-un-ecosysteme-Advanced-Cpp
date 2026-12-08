@@ -2,6 +2,10 @@
 #include "Bestiole.h"
 #include <cmath>
 
+namespace {
+constexpr int HORIZON = 10;
+}
+
 void Prevoyante::agir(Bestiole& b, const std::vector<Bestiole*>& proches, Bestiole*)
 {
     const double bx = std::cos(b.getOrientation());
@@ -11,7 +15,7 @@ void Prevoyante::agir(Bestiole& b, const std::vector<Bestiole*>& proches, Bestio
     for (const Bestiole* o : proches) {
         const double seuil = (b.getTaille() + o->getTaille()) / 2.;
 
-        for (int k = 1; k <= Bestiole::HORIZON; ++k) {
+        for (int k = 1; k <= HORIZON; ++k) {
             // Positions des deux bestioles au meme instant futur.
             const double mx = b.getX() + bx * b.getVitesseEffective() * k;
             const double my = b.getY() + by * b.getVitesseEffective() * k;

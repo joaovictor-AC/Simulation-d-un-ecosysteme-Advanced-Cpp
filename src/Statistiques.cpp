@@ -11,11 +11,8 @@
 #include <cstring>
 #include <sys/stat.h>
 
-namespace
-{
-   const char *const fichierSimulationCsv = "results/simulation_statistiques.csv";
-   const char *const fichierBestiolesCsv = "results/bestiole_statistiques.csv";
-}
+#include "ConfigurationAquarium.h"
+#include <ctime>
 
 void Statistiques::copierFichier(const std::string &source, const std::string &destination)
 {
@@ -42,16 +39,32 @@ void Statistiques::copierFichier(const std::string &source, const std::string &d
       throw std::runtime_error("Impossible de finaliser " + destination);
 }
 
-Statistiques::Statistiques()
+Statistiques::Statistiques(const ConfigurationAquarium &config)
 {
    if (::mkdir("results", 0777) != 0 && errno != EEXIST)
       throw std::runtime_error(std::string("Impossible de creer results/ : ") + std::strerror(errno));
 
+   const auto maintenant = std::time(nullptr);
+   char date[32];
+   const auto *local = std::localtime(&maintenant);
+   if (!local || !std::strftime(date, sizeof date, "%Y-%m-%d_%H%M%S", local))
+      throw std::runtime_error("Date indisponible");
+   for (unsigned i = 0; ; ++i) {
+      repertoire = std::string("results/") + date + "_" + std::to_string(i);
+      if (::mkdir(repertoire.c_str(), 0777) == 0) break;
+      if (errno != EEXIST) throw std::runtime_error("Creation impossible : " + repertoire);
+   }
+   std::ofstream parametres(repertoire + "/configuration.txt");
+   config.ecrire(parametres);
+   parametres.close();
+   if (!parametres) throw std::runtime_error("Ecriture impossible : configuration.txt");
+   fichierSimulationCsv = repertoire + "/simulation_statistiques.csv";
+   fichierBestiolesCsv = repertoire + "/bestiole_statistiques.csv";
    fichierSimulation.open(fichierSimulationCsv);
    if (!fichierSimulation)
       throw std::runtime_error(std::string("Impossible d'ouvrir ") + fichierSimulationCsv);
 
-   fichierSimulation << "pas,population,mort_age,mort_collision,gregaire,peureuse,kamikaze,prevoyante,multiple\n";
+   fichierSimulation << "pas,population,mort_age,mort_collision,mort_externe,naissances,clones,gregaire,peureuse,kamikaze,prevoyante,multiple\n";
    if (!fichierSimulation)
       throw std::runtime_error(std::string("Impossible d'ecrire ") + fichierSimulationCsv);
 }
@@ -67,6 +80,7 @@ void Statistiques::enregistrerBestiole(const Bestiole &b)
          << b.getId() << ','
          << b.getAge() << ',' << b.getAgeLimite() << ','
          << b.getX() << ',' << b.getY() << ','
+         << b.getTaille() << ','
          << b.getVitesseEffective() << ','
          << b.getOrientation() << ','
          << b.getProbaMortCollision() << ','
@@ -88,6 +102,9 @@ void Statistiques::enregistrerSimulation(unsigned long long pas, const Milieu &m
                      << milieu.getBestioles().size() << ','
                      << milieu.getMortsAge() << ','
                      << milieu.getMortsCollision() << ','
+                     << milieu.getMortsExternes() << ','
+                     << milieu.getNaissances() << ','
+                     << milieu.getClonages() << ','
                      << pourcentages.at(TypeComportement::GREGAIRE) << ','
                      << pourcentages.at(TypeComportement::PEUREUSE) << ','
                      << pourcentages.at(TypeComportement::KAMIKAZE) << ','
@@ -103,7 +120,7 @@ void Statistiques::sauvegarderBestioles()
    std::ofstream file_bestiole(fichierBestiolesCsv, std::ios::trunc);
    if (!file_bestiole)
       throw std::runtime_error(std::string("Impossible d'ouvrir ") + fichierBestiolesCsv);
-   file_bestiole << "id,age,age_limite,x,y,vitesse_effective,orientation,proba_mort_collision,comportement,camouflage,yeux,oreilles,carapace,nageoires,etat\n";
+   file_bestiole << "id,age,age_limite,x,y,taille,vitesse_effective,orientation,proba_mort_collision,comportement,camouflage,yeux,oreilles,carapace,nageoires,etat\n";
    for (const auto &entree : lignesBestioles)
       file_bestiole << entree.second;
 
@@ -119,8 +136,8 @@ void Statistiques::copierAuPas(unsigned long long pas)
       throw std::runtime_error("Impossible de finaliser les statistiques avant la copie");
 
    const std::string suffixe = "_pas_" + std::to_string(pas) + ".csv";
-   const std::string simulation = "results/simulation_statistiques" + suffixe;
-   const std::string bestioles = "results/bestiole_statistiques" + suffixe;
+   const std::string simulation = repertoire + "/simulation_statistiques" + suffixe;
+   const std::string bestioles = repertoire + "/bestiole_statistiques" + suffixe;
    copierFichier(fichierSimulationCsv, simulation);
    copierFichier(fichierBestiolesCsv, bestioles);
 }

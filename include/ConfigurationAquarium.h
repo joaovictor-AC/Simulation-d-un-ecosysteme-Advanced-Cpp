@@ -1,6 +1,7 @@
 #ifndef CONFIGURATION_AQUARIUM_H
 #define CONFIGURATION_AQUARIUM_H
 
+#include <iosfwd>
 #include "distributionComportement.h"
 
 struct Intervalle {
@@ -12,11 +13,19 @@ struct ConfigurationAquarium {
 
     Intervalle ageLimite          = {1000, 2000};
     Intervalle vitesseCroisiere   = {1.0, 4.0};
-    Intervalle taille             = {30.0, 30.0};   // taille fixe si min == max
+    Intervalle taille             = {10.0, 30.0};   // taille fixe si min == max
     Intervalle probaMortCollision = {0.05, 0.30};
 
-    float TAUX_NAISSANCE = 0.02f;
-    float TAUX_CLONAGE   = 0.0003f;
+    double TAUX_NAISSANCE = 0.02f;
+    double TAUX_CLONAGE   = 0.0003f;
+
+    double probaCapteurs = 0.5, probaAccessoires = 0.5;
+    unsigned int graine = 1;
+    int largeur = 1280, hauteur = 800, population = 20;
+
+    void lire(std::istream &);
+    void ecrire(std::ostream &) const;
+    void valider() const;
 
     // Probabilités des comportements définies par l'utilisateur
     DistributionComportement distribution = {

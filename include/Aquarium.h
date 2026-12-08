@@ -1,18 +1,17 @@
 #ifndef _AQUARIUM_H_
 #define _AQUARIUM_H_
 
-#include <iostream>
+#include <memory>
 #include <CImg.h>
 
-using namespace std;
-using namespace cimg_library;
+class Statistiques;
 
 class Milieu;
 
-class Aquarium : public CImgDisplay
+class Aquarium : public cimg_library::CImgDisplay
 {
 private:
-    Milieu *flotte;
+    std::unique_ptr<Milieu> flotte;
     int delay;
 
 public:
@@ -21,7 +20,7 @@ public:
 
     Milieu &getMilieu(void) { return *flotte; }
 
-    void run(void);
+    void run(Statistiques &statistiques);
 };
 
 #endif

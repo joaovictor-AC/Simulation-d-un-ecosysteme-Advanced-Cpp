@@ -27,11 +27,6 @@ struct Detection
 class Bestiole
 {
 private:
-    static const double MAX_VITESSE;
-    static const double LIMITE_VUE;
-    static const double TAILLE_MIN, TAILLE_MAX;
-    static const int AGE_MIN, AGE_MAX;
-
     static int next;
 
 private:
@@ -50,14 +45,6 @@ private:
     std::unique_ptr<Camouflage> camouflage;
 
 public:
-    // Parametres communs aux comportements : valeurs dans Bestiole.cpp.
-    static const int NB_MAX;
-    static const int DUREE_FUITE;
-    static const double FACTEUR_FUITE;
-    static const int HORIZON;
-    static const int DUREE_PERSONNALITE_MIN, DUREE_PERSONNALITE_MAX;
-
-    Bestiole(); // Attributs et caracteristiques des cinq equipements tires au hasard.
     explicit Bestiole(int ageLimite, double vitesseCroisiere,
                       double taille, double probaMortCollision, std::unique_ptr<Comportement> comportement);
     Bestiole(const Bestiole &);            // Nouvelle identite, copie profonde de l'etat.
@@ -70,9 +57,8 @@ public:
     // Methode virtuelle pure : Bestiole est une classe abstraite.
     virtual std::unique_ptr<Bestiole> clone() const = 0;
 
-    void action(Milieu &);
-    void agir(const Detection &);
-    void bouge(int xLim, int yLim);
+    void choisirMouvement(Milieu &);
+    void bouge(int xLim, int yLim, double fraction = 1.);
     void collision(const Bestiole &);
     void vieillir();
     void mourir() { marqueeMorte = true; }
@@ -81,7 +67,6 @@ public:
     bool enCollision(const Bestiole &) const;
     bool jeTeVois(const Bestiole &) const; // Yeux OU oreilles.
     Detection detecterProches(std::vector<std::unique_ptr<Bestiole>> &bestioles) const;
-    std::vector<const Bestiole *> detecterCollisions(const std::vector<std::unique_ptr<Bestiole>> &) const;
 
     void setComportement(std::unique_ptr<Comportement>);
     void setComportement(const Comportement &);
@@ -97,7 +82,6 @@ public:
     double getTaille() const { return taille; }
     double getOrientation() const { return orientation; }
     double getVitesse() const { return vitesse; }
-    double getVitesseMax() const { return MAX_VITESSE; }
 
     double getVitesseCroisiere() const { return vitesseCroisiere; }
     double getVitesseEffective() const;

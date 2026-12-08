@@ -4,15 +4,13 @@
 #include "Aleatoire.h"
 #include "distributionComportement.h"
 
-const double FabriqueBestioles::PROBA_ACCESSOIRES = 0.5;
-const double FabriqueBestioles::PROBA_CAPTEURS = 0.5;
 
 
 FabriqueBestioles::FabriqueBestioles(
     const ConfigurationAquarium& config
 )
     : configuration(config)
-{}
+{ configuration.valider(); }
 
 std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
 {
@@ -36,7 +34,7 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
     // 3. Attribution des équipements selon la configuration
 
     // Yeux
-    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
+    if (Aleatoire::evenement(configuration.probaCapteurs)) {
         b->equiperYeux(
             Aleatoire::reel(configuration.distanceYeux.min,
                             configuration.distanceYeux.max),
@@ -48,7 +46,7 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
     }
 
     // Oreilles
-    if (Aleatoire::evenement(PROBA_CAPTEURS)) {
+    if (Aleatoire::evenement(configuration.probaCapteurs)) {
         b->equiperOreilles(
             Aleatoire::reel(configuration.distanceOreilles.min,
                             configuration.distanceOreilles.max),
@@ -58,7 +56,7 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
     }
 
     // Nageoires
-    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+    if (Aleatoire::evenement(configuration.probaAccessoires)) {
         b->equiperNageoires(
             Aleatoire::reel(configuration.nu.min,
                             configuration.nu.max)
@@ -66,7 +64,7 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
     }
 
     // Carapace
-    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+    if (Aleatoire::evenement(configuration.probaAccessoires)) {
         b->equiperCarapace(
             Aleatoire::reel(configuration.coeff_mort.min,
                             configuration.coeff_mort.max),
@@ -76,7 +74,7 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
     }
 
     // Camouflage
-    if (Aleatoire::evenement(PROBA_ACCESSOIRES)) {
+    if (Aleatoire::evenement(configuration.probaAccessoires)) {
         b->equiperCamouflage(
             Aleatoire::reel(configuration.psi.min,
                             configuration.psi.max)
