@@ -49,6 +49,7 @@ Statistiques::Statistiques(const ConfigurationAquarium &config)
    const auto *local = std::localtime(&maintenant);
    if (!local || !std::strftime(date, sizeof date, "%Y-%m-%d_%H%M%S", local))
       throw std::runtime_error("Date indisponible");
+   // Le suffixe distingue les executions lancees dans la meme seconde.
    for (unsigned i = 0; ; ++i) {
       repertoire = std::string("results/") + date + "_" + std::to_string(i);
       if (::mkdir(repertoire.c_str(), 0777) == 0) break;
@@ -91,6 +92,7 @@ void Statistiques::enregistrerBestiole(const Bestiole &b)
          << b.getCarapace() << ','
          << b.getNageoires() << ','
          << (b.estMorte() ? "morte" : "vivante") << '\n';
+   // Remplace l'etat precedent ; les morts restent dans le bilan final.
    lignesBestioles[b.getId()] = ligne.str();
 }
 
@@ -131,6 +133,7 @@ void Statistiques::sauvegarderBestioles()
 
 void Statistiques::copierAuPas(unsigned long long pas)
 {
+   // Rend le dernier pas disponible sur disque avant la copie.
    fichierSimulation.flush();
    if (!fichierSimulation)
       throw std::runtime_error("Impossible de finaliser les statistiques avant la copie");

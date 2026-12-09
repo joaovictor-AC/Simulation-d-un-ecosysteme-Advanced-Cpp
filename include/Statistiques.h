@@ -9,6 +9,7 @@ struct ConfigurationAquarium;
 class Bestiole;
 class Milieu;
 
+// Conserve l'historique du milieu et le dernier etat de chaque individu en CSV.
 class Statistiques
 {
 private:

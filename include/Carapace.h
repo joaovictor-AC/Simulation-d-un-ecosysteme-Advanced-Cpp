@@ -1,6 +1,6 @@
-// Carapace.h
 #ifndef _CARAPACE_H_
 #define _CARAPACE_H_
+// Protection contre les collisions, au prix d'une vitesse reduite.
 class Carapace
 {
 public :

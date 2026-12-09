@@ -1,4 +1,3 @@
-// PersoMultiples.cpp
 #include "PersoMultiples.h"
 #include "Bestiole.h"
 #include "Gregaire.h"
@@ -18,6 +17,7 @@ PersoMultiples::PersoMultiples()
 {
 }
 
+// Le clone conserve la phase courante sans partager la strategie interne.
 PersoMultiples::PersoMultiples( const PersoMultiples & p )
    : courant( p.courant ? std::unique_ptr<Comportement>( p.courant->clone() ) : nullptr ),
      compteur( p.compteur ), vitesseNormale( p.vitesseNormale ), init( p.init )
@@ -40,8 +40,10 @@ void PersoMultiples::changer( Bestiole & b )
 
 void PersoMultiples::agir( Bestiole & b, const std::vector<Bestiole*> & proches, Bestiole * plusProche )
 {
+   // Memorise la vitesse avant que la strategie deleguee puisse l'alterer.
    if ( !init ) { vitesseNormale = b.getVitesse(); init = true; }
 
+   // La duree se compte en appels de comportement, donc en pas de simulation.
    if ( courant == nullptr || --compteur <= 0 )
       changer( b );
 

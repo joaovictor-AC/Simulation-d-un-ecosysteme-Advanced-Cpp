@@ -11,11 +11,12 @@
 namespace {
 struct Plage {
     const char *nom;
-    Intervalle ConfigurationAquarium::*champ;
+    Intervalle ConfigurationAquarium::*champ; // Designe un champ, pas une instance de configuration.
     double minimum, maximum;
 };
 const double positif = std::numeric_limits<double>::min();
 const double libre = std::numeric_limits<double>::max();
+// Meme table pour valider, lire et ecrire les intervalles.
 const Plage plages[] = {
     {"ageLimite", &ConfigurationAquarium::ageLimite, 1, INT_MAX},
     {"vitesseCroisiere", &ConfigurationAquarium::vitesseCroisiere, 0, libre},
@@ -37,6 +38,7 @@ void ConfigurationAquarium::valider() const
 {
     for (const auto &p : plages) {
         const auto &v = this->*p.champ;
+        // Cette forme rejette aussi NaN, dont les comparaisons sont fausses.
         if (!(p.minimum <= v.min && v.min <= v.max && v.max <= p.maximum))
             throw std::invalid_argument(std::string("Intervalle invalide : ") + p.nom);
     }
@@ -59,6 +61,7 @@ void ConfigurationAquarium::lire(std::istream &entree)
 {
     std::string ligne;
     while (std::getline(entree, ligne)) {
+        // Ignore les commentaires de fin de ligne du fichier de configuration.
         std::istringstream valeurs(ligne.substr(0, ligne.find('#')));
         std::string cle;
         if (!(valeurs >> cle)) continue;
@@ -83,6 +86,7 @@ void ConfigurationAquarium::lire(std::istream &entree)
             auto &v = this->*p->champ;
             valeurs >> v.min >> v.max;
         }
+        // Refuse les valeurs manquantes et tout contenu superflu apres les valeurs attendues.
         std::string extra;
         if (!valeurs || valeurs >> extra) throw std::invalid_argument("Valeur invalide : " + cle);
     }
@@ -92,6 +96,7 @@ void ConfigurationAquarium::lire(std::istream &entree)
 
 void ConfigurationAquarium::ecrire(std::ostream &out) const
 {
+    // Preserve la precision des doubles pour pouvoir relire la configuration.
     out << std::setprecision(17) << "graine " << graine << "\nlargeur " << largeur
         << "\nhauteur " << hauteur << "\npopulation " << population
         << "\nnaissance " << TAUX_NAISSANCE << "\nclonage " << TAUX_CLONAGE

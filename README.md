@@ -60,12 +60,26 @@ Chaque lancement crée un répertoire `results/date_heure_indice/` avec la confi
 
 `make clean` supprime les fichiers de compilation et `make clean_results` supprime le répertoire `results/`.
 
-## Vérification
+## Tests
 
-Exécutez `make test` pour lancer les tests sans fenêtre. Les résultats des scénarios se trouvent dans `build/test-runs/results/`. Les cas étudiés et leurs limites figurent dans [le compte rendu](docs/tests.md).
+Depuis la racine, lancez `make test`. Les tests utilisent le moteur et les fabriques de l'application, sans fenêtre et avec les assertions actives. Les CSV produits se trouvent dans `build/test-runs/results/`.
+
+| Cas | Vérifications |
+|---|---|
+| Clonage spontané et manuel | Sur 300 graines : nouvel identifiant, âge zéro, individu vivant, taille héritée et placement dans les quatre quadrants de l'aquarium. |
+| Capteurs et équipements | Portée auditive, champ visuel, seuil de camouflage et effets des nageoires et de la carapace. |
+| Comportements | Alignement, poursuite, anticipation, fuite et retour en croisière ; maintien du type multiple sur 400 actions. |
+| Déplacements | Rebond sur une paroi et détection d'une collision frontale à grande vitesse. |
+| Événements et fichiers | Naissance, mort externe comptée une seule fois, changement de personnalité, export et copie des CSV, relecture de configuration. |
+
+Deux scénarios de cinq pas vérifient aussi le bilan de population et les CSV, avec deux individus initiaux, une durée de vie de trois pas, aucune mortalité par collision et la graine 1 :
+
+- **Vieillissement seul :** population finale de 0, les deux individus mourant au troisième pas.
+- **Renouvellement :** population finale de 3, avec une naissance spontanée par pas et, au premier pas, une naissance manuelle, un clone et une mort externe. Bilan : `2 + 6 naissances + 1 clone − 5 morts par âge − 1 mort externe = 3`.
+
+Ces tests ne démontrent ni l'uniformité du placement ni la survie à long terme. Les collisions sont échantillonnées par sous-pas avec un seuil circulaire ; le cas rapide testé est frontal. L'affichage, les touches et les saisies restent à vérifier manuellement dans la fenêtre.
 
 ## Documentation
 
 - [Sujet du BE](docs/BE.pdf)
-- [Compte rendu des tests](docs/tests.md)
 - [Diagrammes UML](docs/uml) : cas d'utilisation, diagrammes de classes et de séquences

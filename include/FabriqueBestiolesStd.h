@@ -3,9 +3,7 @@
 
 #include "FabriqueBestioles.h"
 
-// Createur concret du pattern Factory Method : fabrique des BestioleStd.
-// Pour une nouvelle espece : une sous-classe de Bestiole
-// + une sous-classe de FabriqueBestioles qui redefinit nouvelleBestiole().
+// Fabrique concrete de l'espece BestioleStd.
 class FabriqueBestiolesStd : public FabriqueBestioles
 {
 protected:

@@ -8,6 +8,7 @@ class Statistiques;
 
 class Milieu;
 
+// Pilote l'affichage, les commandes et l'enregistrement de la simulation.
 class Aquarium : public cimg_library::CImgDisplay
 {
 private:

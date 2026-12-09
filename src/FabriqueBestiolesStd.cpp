@@ -5,8 +5,7 @@
 
 #include <utility>
 
-// Caracteristiques de base de l'espece standard, tirees dans les intervalles
-// de la configuration : age limite, vitesse de croisiere, taille, proba de mort en collision
+// Tire les caracteristiques de l'espece dans les intervalles configures.
 std::unique_ptr<Bestiole> FabriqueBestiolesStd::nouvelleBestiole(std::unique_ptr<Comportement> comportement) const
 {
     const ConfigurationAquarium& c = getConfiguration();

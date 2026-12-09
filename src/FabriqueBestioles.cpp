@@ -14,8 +14,7 @@ FabriqueBestioles::FabriqueBestioles(
 
 std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
 {
-    // 1. Tirage pondéré du comportement selon la distribution choisie
-    // par l'utilisateur
+    // Tirage pondere selon les pourcentages configures.
     double r = Aleatoire::reel(0., 100.);
     TypeComportement type = configuration.distribution.back().type;
 
@@ -27,11 +26,10 @@ std::unique_ptr<Bestiole> FabriqueBestioles::creerBestiole(void) const
         r -= c.probabilite;
     }
 
-    // 2. Création de la bestiole avec son comportement :
-    // déléguée à la méthode fabrique (l'espèce dépend de la fabrique concrète)
+    // La fabrique concrete determine l'espece.
     std::unique_ptr<Bestiole> b = nouvelleBestiole(FabriqueComportements::creer(type));
 
-    // 3. Attribution des équipements selon la configuration
+    // Tirages independants : plusieurs equipements peuvent coexister.
 
     // Yeux
     if (Aleatoire::evenement(configuration.probaCapteurs)) {

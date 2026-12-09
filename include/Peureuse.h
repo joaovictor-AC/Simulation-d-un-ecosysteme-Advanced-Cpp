@@ -1,8 +1,8 @@
-// Peureuse.h
 #ifndef _PEUREUSE_H_
 #define _PEUREUSE_H_
 #include "Comportement.h"
 
+// Fuit le centre du groupe lorsque le nombre de voisins depasse le seuil.
 class Peureuse : public Comportement
 {
 public:

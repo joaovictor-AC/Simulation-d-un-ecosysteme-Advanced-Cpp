@@ -37,6 +37,7 @@ Bestiole::Bestiole(int ageLimite, double vitesseCroisiere,
         throw std::invalid_argument("Parametres de Bestiole invalides");
 }
 
+// La copie garde l'age et l'etat de vie ; clone() les reinitialise ensuite.
 Bestiole::Bestiole(const Bestiole &b)
     : id(++next), age(b.age), ageLimite(b.ageLimite), x(b.x), y(b.y), orientation(b.orientation),
       vitesse(b.vitesse), vitesseCroisiere(b.vitesseCroisiere), taille(b.taille),
@@ -70,6 +71,7 @@ void Bestiole::bouge(int xLim, int yLim, double fraction)
         throw std::invalid_argument("Dimensions du milieu invalides");
     if (estMorte())
         return;
+    // fraction represente un sous-pas ; l'axe vertical de l'image est inverse.
     double nx = x + std::cos(orientation) * getVitesseEffective() * fraction;
     double ny = y - std::sin(orientation) * getVitesseEffective() * fraction;
     // Repli sur les bords, y compris plusieurs rebonds dans un seul pas.
@@ -80,6 +82,7 @@ void Bestiole::bouge(int xLim, int yLim, double fraction)
             position = 0.;
             return false;
         }
+        // Une periode aller-retour suffit pour ramener tout depassement dans l'image.
         const double bord = limite - 1.;
         position = std::fmod(position, 2. * bord);
         if (position < 0.)
@@ -91,6 +94,7 @@ void Bestiole::bouge(int xLim, int yLim, double fraction)
         }
         return false;
     };
+    // La branche reflechie inverse la composante de direction correspondante.
     if (replier(nx, xLim))
         setOrientation(PI - orientation);
     if (replier(ny, yLim))
@@ -116,6 +120,7 @@ void Bestiole::vieillir()
 double Bestiole::distance(const Bestiole &b) const { return std::hypot(x - b.x, y - b.y); }
 bool Bestiole::enCollision(const Bestiole &b) const
 {
+    // Pour les collisions, chaque corps est assimile a un disque de diametre taille.
     return !(*this == b) && !estMorte() && !b.estMorte() && distance(b) < (getTaille() + b.getTaille()) / 2.;
 }
 bool Bestiole::jeTeVois(const Bestiole &b) const
@@ -123,10 +128,12 @@ bool Bestiole::jeTeVois(const Bestiole &b) const
     if (*this == b || estMorte() || b.estMorte())
         return false;
     const double d = distance(b);
+    // gamma est un seuil de detection, pas une probabilite tiree a chaque pas.
     if (oreilles && d <= oreilles->distance && oreilles->gamma > b.getCamouflage())
         return true;
     if (!yeux || d > yeux->distance || yeux->gamma <= b.getCamouflage())
         return false;
+    // Ramene l'ecart angulaire a [-pi, pi], meme au passage par zero.
     const double direction = std::atan2(y - b.y, b.x - x);
     return d == 0. || std::abs(std::remainder(direction - orientation, 2. * PI)) <= yeux->angle / 2.;
 }
@@ -158,7 +165,7 @@ void Bestiole::setComportement(std::unique_ptr<Comportement> c)
     if (!c)
         throw std::invalid_argument("Une bestiole doit avoir un comportement");
     comportement = std::move(c);
-    vitesse = vitesseCroisiere;
+    vitesse = vitesseCroisiere; // Annule l'acceleration de l'ancien comportement.
 }
 void Bestiole::setComportement(const Comportement &c)
 {
@@ -188,6 +195,7 @@ void Bestiole::setPosition(double px, double py)
 }
 double Bestiole::getVitesseEffective() const
 {
+    // Combine les accessoires au deplacement, sans cumuler leurs effets dans vitesse.
     return vitesse * (nageoires ? nageoires->nu : 1.) / (carapace ? carapace->eta : 1.);
 }
 double Bestiole::getProbaMortCollision() const
@@ -288,6 +296,7 @@ void Bestiole::draw(UImg &support) const
             support.draw_circle(cx, cy, static_cast<int>(std::round(yeux->distance)), jaune, 0.18f);
         } else {
             const int segments = 32;
+            // Secteur de vision : le centre suivi des points de l'arc.
             cimg_library::CImg<int> points(segments + 2, 2, 1, 1, 0);
             points(0, 0) = cx;
             points(0, 1) = cy;

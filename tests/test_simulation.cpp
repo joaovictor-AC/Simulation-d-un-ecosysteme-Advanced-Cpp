@@ -50,6 +50,7 @@ static void perceptionEtComportements()
     a.bouge(30,30); assert(a.getX() > .99 && std::cos(a.getOrientation()) > .99);
 }
 
+// La collision doit etre detectee meme si un pas complet depasse la cible.
 static void collisionRapide()
 {
     Milieu m(200,100);
@@ -88,6 +89,7 @@ static void scenario(bool croissance)
         m.step([&](const Bestiole &b){stats.enregistrerBestiole(b);});
         for (auto &b : m.getBestioles()) stats.enregistrerBestiole(*b);
         stats.sauvegarderBestioles(); stats.enregistrerSimulation(pas,m);
+        // Bilan de population, y compris les interventions manuelles.
         const int attendu = 2+m.getNaissances()+m.getClonages()-m.getMortsAge()-m.getMortsCollision()-m.getMortsExternes();
         assert(static_cast<int>(m.getBestioles().size()) == attendu);
     }

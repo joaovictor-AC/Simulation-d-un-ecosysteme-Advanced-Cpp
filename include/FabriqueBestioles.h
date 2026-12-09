@@ -5,10 +5,7 @@
 #include "ConfigurationAquarium.h"
 
 
-// Createur abstrait du pattern Factory Method.
-// creerBestiole() fait la partie commune a toutes les especes (comportement
-// selon la distribution, equipements) et delegue la creation de l'objet
-// a la methode fabrique nouvelleBestiole(), redefinie par chaque fabrique concrete.
+// Factory Method : equipe l'individu et delegue sa creation a la fabrique concrete.
 class FabriqueBestioles {
 private:
     ConfigurationAquarium configuration;

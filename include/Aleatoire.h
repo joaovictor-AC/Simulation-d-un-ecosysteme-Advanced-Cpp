@@ -2,6 +2,7 @@
 #define ALEATOIRE_H
 #include <random>
 namespace Aleatoire {
+// Generateur partage : une graine fixe permet de reproduire les tirages.
 inline std::mt19937& moteur() {
     static std::mt19937 instance(std::random_device{}());
     return instance;

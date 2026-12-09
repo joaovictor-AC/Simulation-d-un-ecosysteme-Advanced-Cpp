@@ -6,6 +6,7 @@
 
 int main()
 {
+    // Plusieurs graines verifient que les clones peuvent occuper les quatre quadrants.
     bool quadrants[2][2] = {};
     for (unsigned graine = 0; graine < 300; ++graine) {
         Aleatoire::initialiser(graine);
@@ -20,6 +21,7 @@ int main()
         const auto &population = milieu.getBestioles();
         assert(population.size() == 2 && milieu.getClonages() == 1);
         assert(milieu.clonerBestiole(population[0]->getId()));
+        // Verifie les memes invariants pour le clonage spontane et manuel.
         for (unsigned i = 1; i <= 2; ++i) {
             const auto &clone = *population[i];
             assert(clone.getId() != population[0]->getId() && clone.getAge() == 0);

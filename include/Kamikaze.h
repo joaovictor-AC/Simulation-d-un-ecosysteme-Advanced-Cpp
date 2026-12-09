@@ -1,10 +1,10 @@
-// Kamikaze.h
 #ifndef _KAMIKAZE_H_
 #define _KAMIKAZE_H_
 
 #include <vector>
 #include "Comportement.h"
 
+// Se dirige vers le voisin percu le plus proche.
 class Kamikaze : public Comportement
 {
 public :

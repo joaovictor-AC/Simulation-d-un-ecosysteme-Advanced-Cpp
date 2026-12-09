@@ -14,8 +14,7 @@ void Peureuse::agir(Bestiole &b, const std::vector<Bestiole *> &proches, Bestiol
       b.setVitesse(b.getVitesseCroisiere());   // vitesse normale
       return;
    }
-   //Si nb bestioles détectées sup au seuil, fuite 
-   // Barycentre des bestioles vues
+   // Au-dela du seuil, calcule le centre du groupe a fuir.
    double cx = 0., cy = 0.;
    for (const Bestiole *o : proches)
    {

@@ -6,6 +6,7 @@
 
 class Comportement;
 
+// Centralise la creation des strategies a partir de leur type.
 class FabriqueComportements
 {
 public:

@@ -3,9 +3,7 @@
 
 #include "Bestiole.h"
 
-// Espece standard de bestiole (produit concret du pattern Factory Method).
-// Elle reprend tout le comportement commun defini dans Bestiole ; elle ne
-// definit que ce qui est propre a l'espece : comment elle se clone.
+// Espece concrete : reutilise Bestiole et definit son clonage.
 class BestioleStd : public Bestiole
 {
 public:

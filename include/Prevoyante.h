@@ -1,10 +1,10 @@
-// Prevoyante.h
 #ifndef _PREVOYANTE_H_
 #define _PREVOYANTE_H_
 
 #include <vector>
 #include "Comportement.h"
 
+// Anticipe les collisions en projetant les trajectoires a vitesse constante.
 class Prevoyante : public Comportement
 {
 public :

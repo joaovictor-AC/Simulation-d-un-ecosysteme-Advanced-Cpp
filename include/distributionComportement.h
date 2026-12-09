@@ -13,7 +13,7 @@ enum class TypeComportement {
 
 struct ConfigComportement {
     TypeComportement type;
-    double probabilite;
+    double probabilite; // Pourcentage ; la distribution doit totaliser 100.
 };
 
 using DistributionComportement = std::vector<ConfigComportement>;

@@ -27,5 +27,5 @@ FabriqueComportements::creer(TypeComportement type)
             return std::unique_ptr<Comportement>(new PersoMultiples());
     }
 
-    return nullptr;
+    return nullptr; // Type inconnu : aucun comportement cree.
 }

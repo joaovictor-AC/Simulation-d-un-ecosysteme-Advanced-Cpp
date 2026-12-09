@@ -25,6 +25,7 @@ void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
 
    cimg_forXY(*this, x, y) fillC(x, y, 0, white[0], white[1], white[2]);
 
+   // Les collisions precedent le vieillissement : un mort n'est compte qu'une fois.
    avancer();
    std::vector<std::unique_ptr<Bestiole>> clones;
 
@@ -38,6 +39,7 @@ void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
       }
    }
 
+   // Enregistre le dernier etat tant que les individus existent encore.
    if (onMort)
       for (const auto &b : listeBestioles)
          if (b->estMorte())
@@ -50,7 +52,7 @@ void Milieu::step(const std::function<void(const Bestiole &)> &onMort)
                       { return b->estMorte(); }),
        listeBestioles.end());
 
-   // Ajouter apres les parcours pour ne pas invalider leurs iterateurs.
+   // Insertion differee : iterateurs valides et nouveau-nes inactifs jusqu'au prochain pas.
    for (std::unique_ptr<Bestiole> &c : clones)
    {
       ajouterClone(std::move(c));
@@ -92,7 +94,7 @@ bool Milieu::naissance()
 
 void Milieu::ajouterClone(std::unique_ptr<Bestiole> clone)
 {
-   // Le clone peut apparaitre partout dans l'aquarium.
+   // Evite la position du parent, sauf dans un milieu 1x1 ou elle est inevitable.
    const double xParent = clone->getX(), yParent = clone->getY();
    do {
       clone->initCoords(width, height);
@@ -159,18 +161,21 @@ void Milieu::avancer()
    if (listeBestioles.empty()) return;
    double vitesseMax = 0.;
    double tailleMin = listeBestioles.front()->getTaille();
+   // Une decision par individu avant les deplacements, quel que soit le nombre de sous-pas.
    for (auto &b : listeBestioles) {
       b->choisirMouvement(*this);
       vitesseMax = std::max(vitesseMax, b->getVitesseEffective());
       tailleMin = std::min(tailleMin, b->getTaille());
    }
 
-   // Une decision de comportement par pas. Limiter le trajet entre deux controles.
+   // Trajet par sous-pas limite au quart de la plus petite taille pour limiter les collisions manquees.
    const double nombre = std::ceil(4. * vitesseMax / tailleMin);
    if (!(nombre < std::numeric_limits<int>::max()))
       throw std::invalid_argument("Vitesse trop grande pour la taille des bestioles");
    const int subdivisions = std::max(1, static_cast<int>(nombre));
+   // Une collision par contact continu ; un nouveau contact autorise un autre tirage.
    std::set<std::pair<size_t, size_t>> contacts;
+   // Controle les contacts avant le premier deplacement et apres chaque sous-pas.
    for (int k = 0; k <= subdivisions; ++k) {
       for (size_t i = 0; i < listeBestioles.size(); ++i)
          for (size_t j = i + 1; j < listeBestioles.size(); ++j) {
@@ -178,6 +183,7 @@ void Milieu::avancer()
             const auto paire = std::make_pair(i, j);
             if (!a.enCollision(b)) { contacts.erase(paire); continue; }
             if (!contacts.insert(paire).second) continue;
+            // Les deux subissent le choc, meme si le premier tirage tue l'un d'eux.
             a.collision(b);
             b.collision(a);
             mortsCollision += a.estMorte() + b.estMorte();

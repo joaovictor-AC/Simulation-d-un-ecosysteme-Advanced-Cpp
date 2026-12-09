@@ -11,6 +11,7 @@ int main(int argc, char **argv)
 {
     try {
         ConfigurationAquarium config;
+        // Graine aleatoire, sauf si le fichier en fournit une pour rejouer les tirages.
         config.graine = std::random_device{}();
         if (argc == 2) {
             std::ifstream fichier(argv[1]);
@@ -27,6 +28,7 @@ int main(int argc, char **argv)
             }
         } else throw std::invalid_argument("Usage : build/main [configuration.txt]");
 
+        // Declaree avant l'aquarium pour survivre au pointeur conserve par le milieu.
         FabriqueBestiolesStd fabrique(config);
         Aleatoire::initialiser(config.graine);
         Aquarium aquarium(config.largeur, config.hauteur, 30);

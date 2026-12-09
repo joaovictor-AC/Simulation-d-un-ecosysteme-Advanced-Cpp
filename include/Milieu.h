@@ -17,6 +17,7 @@
 
 
 class FabriqueBestioles;
+// Possede la population et gere son evolution a chaque pas.
 class Milieu : public UImg
 {
 
@@ -53,6 +54,7 @@ public :
    int getMortsCollision(void) const { return mortsCollision; }
    std::map<TypeComportement, double> getPourcentagesComportements() const;
 
+   // Notifie les morts avant de supprimer les individus concernes.
    void step(const std::function<void(const Bestiole &)> &onMort = {});
 
    void addMember(std::unique_ptr<Bestiole> b)

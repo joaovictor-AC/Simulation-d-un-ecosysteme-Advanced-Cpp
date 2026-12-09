@@ -1,10 +1,10 @@
-// Gregaire.h
 #ifndef _GREGAIRE_H_
 #define _GREGAIRE_H_
 
 #include <vector>
 #include "Comportement.h"
 
+// S'aligne sur la direction moyenne des voisins percus.
 class Gregaire : public Comportement
 {
 public :

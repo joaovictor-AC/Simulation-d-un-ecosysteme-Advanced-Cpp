@@ -161,10 +161,12 @@ void Aquarium::run(Statistiques &statistiques)
                }
             }
          }
+         // Consomme la touche pour ne pas repeter la commande au pas suivant.
          set_key();
       }
 
       ++pas;
+      // Capture les morts avant suppression, puis actualise les survivants.
       flotte->step(enregistrerBestiole);
       for (const auto &b : flotte->getBestioles())
          enregistrerBestiole(*b);

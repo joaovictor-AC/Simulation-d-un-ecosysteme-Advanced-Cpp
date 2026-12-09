@@ -1,6 +1,6 @@
-// Nageoires.h
 #ifndef _NAGEOIRES_H_
 #define _NAGEOIRES_H_
+// Accelere le mouvement sans modifier la vitesse de croisiere stockee.
 class Nageoires
 {
 public :

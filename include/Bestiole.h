@@ -19,11 +19,13 @@ enum class TypeEquipement
 };
 class Milieu;
 class Bestiole;
+// References non possedees vers les voisins percus dans le milieu.
 struct Detection
 {
     std::vector<Bestiole *> proches;
     Bestiole *plusProche = nullptr;
 };
+// Etat commun aux especes ; comportement et equipements possedes par l'individu.
 class Bestiole
 {
 private:
@@ -48,7 +50,7 @@ public:
     explicit Bestiole(int ageLimite, double vitesseCroisiere,
                       double taille, double probaMortCollision, std::unique_ptr<Comportement> comportement);
     Bestiole(const Bestiole &);            // Nouvelle identite, copie profonde de l'etat.
-    Bestiole &operator=(const Bestiole &) = delete; // Bestiole est abstraite : pas de copie par affectation.
+    Bestiole &operator=(const Bestiole &) = delete; // Interdit d'ecraser un individu par copie.
     Bestiole(Bestiole &&) noexcept;
     Bestiole &operator=(Bestiole &&) noexcept;
     virtual ~Bestiole();   // virtuel : detruit correctement une espece derivee via un Bestiole*
@@ -61,15 +63,15 @@ public:
     void bouge(int xLim, int yLim, double fraction = 1.);
     void collision(const Bestiole &);
     void vieillir();
-    void mourir() { marqueeMorte = true; }
+    void mourir() { marqueeMorte = true; } // Suppression differee par Milieu::step().
     bool estMorte() const { return marqueeMorte; }
     double distance(const Bestiole &) const;
     bool enCollision(const Bestiole &) const;
     bool jeTeVois(const Bestiole &) const; // Yeux OU oreilles.
     Detection detecterProches(std::vector<std::unique_ptr<Bestiole>> &bestioles) const;
 
-    void setComportement(std::unique_ptr<Comportement>);
-    void setComportement(const Comportement &);
+    void setComportement(std::unique_ptr<Comportement>); // Transfere la propriete.
+    void setComportement(const Comportement &); // Conserve une copie independante.
     void setOrientation(double angle);
     void setVitesse(double valeur);
     void setPosition(double px, double py);

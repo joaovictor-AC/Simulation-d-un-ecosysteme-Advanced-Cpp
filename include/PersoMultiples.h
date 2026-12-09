@@ -1,4 +1,3 @@
-// PersoMultiples.h
 #ifndef _PersoMultiples_H_
 #define _PersoMultiples_H_
 
@@ -6,6 +5,7 @@
 #include <vector>
 #include "Comportement.h"
 
+// Delegue a une strategie simple, remplacee apres une duree aleatoire.
 class PersoMultiples : public Comportement
 {
 private:

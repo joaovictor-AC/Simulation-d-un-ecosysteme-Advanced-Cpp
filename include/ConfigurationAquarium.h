@@ -9,6 +9,7 @@ struct Intervalle {
     double max;
 };
 
+// Parametres partages par la fabrique et sauvegardes avec les resultats.
 struct ConfigurationAquarium {
 
     Intervalle ageLimite          = {1000, 2000};
@@ -16,8 +17,8 @@ struct ConfigurationAquarium {
     Intervalle taille             = {10.0, 30.0};   // taille fixe si min == max
     Intervalle probaMortCollision = {0.05, 0.30};
 
-    double TAUX_NAISSANCE = 0.02f;
-    double TAUX_CLONAGE   = 0.0003f;
+    double TAUX_NAISSANCE = 0.02f;   // Un tirage par pas pour tout le milieu.
+    double TAUX_CLONAGE   = 0.0003f; // Un tirage par individu survivant et par pas.
 
     double probaCapteurs = 0.5, probaAccessoires = 0.5;
     unsigned int graine = 1;
