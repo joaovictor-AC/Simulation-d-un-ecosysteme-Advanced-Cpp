@@ -2,7 +2,7 @@
 
 Ce document explique nos choix de conception, comme le demande le sujet (partie 5.1). Pour chaque choix, nous donnons le besoin du sujet auquel il répond, la façon dont nous l'avons réalisé et ce qu'il apporte. Les diagrammes cités sont dans ce dossier `docs/`.
 
-Le design pattern principal du projet est le **Factory Method**, utilisé pour créer les bestioles. Nous expliquons aussi deux autres choix importants : le comportement stocké comme un objet séparé, accessible par un pointeur, et le clonage par une méthode `clone()`. Enfin, nous expliquons pourquoi nous n'avons pas utilisé de Singleton ni de Decorator.
+Le design pattern principal du projet est le **Factory Method**, utilisé pour créer les bestioles. Nous utilisons trois design patterns : **Factory Method** pour créer les bestioles, **Strategy** pour les comportements et **Prototype** pour le clonage. Enfin, nous expliquons pourquoi nous n'avons pas utilisé de Singleton ni de Decorator.
 
 ## Résumé
 
@@ -10,8 +10,8 @@ Le design pattern principal du projet est le **Factory Method**, utilisé pour c
 |---|---|---|
 | 2.1 Centraliser la création des bestioles et pouvoir ajouter de nouvelles espèces | Factory Method | `FabriqueBestioles`, `FabriqueBestiolesStd`, `Bestiole`, `BestioleStd` |
 | 2.1 Une seule fabrique par simulation, partagée | une seule fabrique créée dans `main` et donnée au milieu (pas de Singleton) | `main`, `Milieu` |
-| 2.5 Cinq comportements, qui peuvent changer pendant la simulation | le comportement est un objet séparé ; la bestiole garde un pointeur vers lui | `Comportement` et ses 5 sous-classes |
-| 2.3 Une bestiole peut se cloner en une bestiole identique | méthode `clone()` | `Bestiole`, `BestioleStd`, `Comportement` |
+| 2.5 Cinq comportements, qui peuvent changer pendant la simulation | Strategy : le comportement est un objet séparé ; la bestiole garde un pointeur vers lui | `Comportement` et ses 5 sous-classes |
+| 2.3 Une bestiole peut se cloner en une bestiole identique | Prototype : méthode `clone()` | `Bestiole`, `BestioleStd`, `Comportement` |
 | 2.4 Zéro ou plusieurs capteurs et accessoires par bestiole | un emplacement optionnel par équipement (pas de Decorator) | `Yeux`, `Oreilles`, `Nageoires`, `Carapace`, `Camouflage` |
 
 Diagrammes d'ensemble : `01_cas_utilisation.png` (ce que l'utilisateur peut faire) et `02_classes_vue_complete.png` (toutes les classes).
@@ -37,7 +37,7 @@ La méthode `creerBestiole()` de `FabriqueBestioles` fait tout ce qui est commun
 
 Diagrammes : `03_classes_factory_method.png` (classes) et `06_sequence_naissance.png` (une naissance, spontanée ou avec la touche N).
 
-## Le comportement : un objet séparé, accessible par un pointeur
+## Strategy : le comportement, un objet séparé accessible par un pointeur
 
 **Le besoin.** Chaque bestiole a un comportement parmi cinq : grégaire, peureuse, kamikaze, prévoyante ou personnalités multiples. Le sujet demande que ce comportement puisse changer pendant la simulation, à la suite d'un événement extérieur.
 
@@ -55,7 +55,7 @@ Diagrammes : `03_classes_factory_method.png` (classes) et `06_sequence_naissance
 
 Diagrammes : `04_classes_comportements_clonage.png` (classes) et `08_sequence_changement_comportement.png` (changement de comportement avec la touche P).
 
-## Le clonage : la méthode clone()
+## Prototype : le clonage par clone()
 
 **Le besoin.** Une bestiole peut se diviser en deux bestioles identiques, spontanément ou avec la touche C.
 
